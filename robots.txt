@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /declaration.html
+
+Sitemap: https://lazertech60.fr/sitemap.xml
