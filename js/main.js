@@ -33,13 +33,15 @@ document.querySelectorAll('form').forEach((form) => {
         const submitBtn = form.querySelector('button[type="submit"]');
         if (!submitBtn) return;
 
-        if (submitBtn.dataset.submitting === 'true') {
+        if (form.dataset.submitting === 'true') {
             event.preventDefault();
             return;
         }
 
-        submitBtn.dataset.submitting = 'true';
-        submitBtn.disabled = true;
+        form.dataset.submitting = 'true';
+        submitBtn.setAttribute('aria-busy', 'true');
+        submitBtn.style.pointerEvents = 'none';
+        submitBtn.style.opacity = '0.75';
         submitBtn.textContent = 'Envoi en cours...';
     });
 });
