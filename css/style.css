@@ -422,6 +422,21 @@ img {
     flex-shrink: 0;
 }
 
+/* Version plus compacte et responsive uniquement dans la carte "Intervention locale" (index.html) */
+.choice-card .price-highlight {
+    width: fit-content;
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 0.65rem 1.25rem;
+    font-size: 0.92rem;
+}
+
+.choice-card .price-values {
+    gap: 1rem;
+    justify-content: center;
+}
+
 /* ==========================================================================
    7. SERVICES PRINCIPAUX
    ========================================================================== */
@@ -787,5 +802,16 @@ textarea.form-control {
 
     .logo-wordmark {
         height: 23px;
+    }
+}
+
+@media (max-width: 480px) {
+    .choice-card .price-values {
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+
+    .choice-card .price-divider {
+        display: none;
     }
 }
