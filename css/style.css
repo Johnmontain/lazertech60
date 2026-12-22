@@ -760,7 +760,7 @@ textarea.form-control {
    ========================================================================== */
 @media (max-width: 820px) {
     .nav-wrapper {
-        padding-right: 1px;
+        padding-right: 1rem;
     }
     .menu-toggle {
         display: block;
