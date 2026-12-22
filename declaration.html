@@ -67,12 +67,13 @@
         <!-- ======================== FORMULAIRE BPC ======================== -->
         <section class="section section-alt">
             <div class="container">
-                <form action="https://formsubmit.co/contact@lazertech60.fr" method="POST" class="legal-stack">
-                    <!-- Options FormSubmit -->
-                    <input type="hidden" name="_subject" value="Nouvelle déclaration BPC — Lazer Tech">
-                    <input type="hidden" name="_template" value="table">
-                    <input type="hidden" name="_captcha" value="false">
-                    <input type="hidden" name="_next" value="https://lazertech60.fr/merci.html">
+                <form action="https://api.web3forms.com/submit" method="POST" class="legal-stack">
+                    <!-- Options Web3Forms -->
+                    <input type="hidden" name="access_key" value="8e7a11bb-16ed-4245-ac68-bdb102672fa1">
+                    <input type="hidden" name="subject" value="Nouvelle déclaration BPC — Lazer Tech">
+                    <input type="hidden" name="from_name" value="Déclaration BPC — Lazer Tech">
+                    <input type="hidden" name="redirect" value="https://lazertech60.fr/merci.html">
+                    <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
 
                     <!-- 1. INFORMATIONS CLIENT -->
                     <article class="transparency-card legal-card">

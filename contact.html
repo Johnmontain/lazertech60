@@ -130,12 +130,13 @@
                 </div>
 
                 <div class="transparency-card transparency-card--form">
-                    <form action="https://formsubmit.co/contact@lazertech60.fr" method="POST" class="form-stack">
-                        <!-- Options FormSubmit -->
-                        <input type="hidden" name="_subject" value="Nouveau message — Lazer Tech">
-                        <input type="hidden" name="_template" value="table">
-                        <input type="hidden" name="_captcha" value="false">
-                        <input type="hidden" name="_next" value="https://lazertech60.fr/merci.html">
+                    <form action="https://api.web3forms.com/submit" method="POST" class="form-stack">
+                        <!-- Options Web3Forms -->
+                        <input type="hidden" name="access_key" value="8e7a11bb-16ed-4245-ac68-bdb102672fa1">
+                        <input type="hidden" name="subject" value="Nouveau message — Lazer Tech">
+                        <input type="hidden" name="from_name" value="Site Lazer Tech">
+                        <input type="hidden" name="redirect" value="https://lazertech60.fr/merci.html">
+                        <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
 
                         <div class="form-grid">
                             <label class="form-field">
@@ -167,7 +168,7 @@
                         </div>
 
                         <label class="form-field">
-                            <span>Votre message *</span>
+                        <span>Votre message *</span>
                             <textarea name="Message" rows="5" required placeholder="Expliquez brièvement votre demande..." class="form-control"></textarea>
                         </label>
 
