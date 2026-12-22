@@ -2,7 +2,6 @@
    1. VARIABLES CSS (À modifier selon la charte graphique de Pauline)
    ========================================================================== */
 :root {
-    /* Palette de couleurs (DA Lazer Tech : Noir / Cyan / Blanc) */
     --bg-main: #121212;            /* Fond principal */
     --bg-surface: #1A1A1A;         /* Fond des cartes et sections alternées */
     --bg-surface-hover: #242424;   /* Survol discret */
@@ -760,8 +759,12 @@ textarea.form-control {
    12. RESPONSIVE MOBILE
    ========================================================================== */
 @media (max-width: 820px) {
+    .nav-wrapper {
+        padding-right: 0;
+    }
     .menu-toggle {
         display: block;
+        margin-left: auto;
     }
 
     .nav-menu {
