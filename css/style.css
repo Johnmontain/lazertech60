@@ -814,3 +814,262 @@ textarea.form-control {
         display: none;
     }
 }
+
+/* ==========================================================================
+   13. AVIS GOOGLE EN CARROUSEL HORIZONTAL & FAQ (V1.5)
+   ========================================================================== */
+.reviews-carousel-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-top: 1rem;
+}
+
+.reviews-carousel {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: stretch;
+    gap: 1.15rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scroll-padding-left: 0.25rem;
+    padding: 1.15rem 0.25rem 0.9rem;
+    -webkit-overflow-scrolling: touch;
+}
+
+.reviews-carousel::-webkit-scrollbar {
+    height: 8px;
+}
+
+.reviews-carousel::-webkit-scrollbar-track {
+    background: var(--bg-main);
+    border-radius: 999px;
+}
+
+.reviews-carousel::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 999px;
+}
+
+.reviews-carousel::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-primary);
+}
+
+.review-item {
+    flex: 0 0 min(355px, 86vw);
+    scroll-snap-align: start;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0)) var(--bg-main);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    transition: border-color var(--transition), transform var(--transition);
+}
+
+.review-item:hover {
+    border-color: rgba(0, 212, 255, 0.55);
+    transform: translateY(-2px);
+}
+
+.review-item__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.review-item__author {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+}
+
+.review-item__author strong {
+    font-size: 0.96rem;
+    color: var(--text-main);
+    line-height: 1.25;
+}
+
+.review-item__head .stars {
+    font-family: 'Segoe UI Symbol', 'Noto Sans Symbols', var(--font-sans);
+    font-size: 0.92rem;
+    line-height: 1;
+    color: var(--star-color);
+    -webkit-text-fill-color: var(--star-color);
+}
+
+.review-item__meta {
+    color: var(--accent-primary);
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    background-color: var(--accent-soft);
+    border: 1px solid rgba(0, 212, 255, 0.28);
+}
+
+.review-item p {
+    color: var(--text-muted);
+    font-size: 0.93rem;
+    line-height: 1.62;
+    margin: 0;
+}
+
+.carousel-btn {
+    position: relative;
+    z-index: 2;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-surface);
+    color: var(--text-main);
+    font-size: 1.4rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color var(--transition), color var(--transition), background-color var(--transition), transform var(--transition);
+}
+
+.carousel-btn:hover {
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+    background-color: var(--bg-surface-hover);
+    transform: translateY(-1px);
+}
+
+.carousel-btn--prev {
+    margin-right: 0.6rem;
+}
+
+.carousel-btn--next {
+    margin-left: 0.6rem;
+}
+
+.faq-list {
+    max-width: 860px;
+    margin: 0 auto;
+}
+
+.faq-item {
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    margin-top: 1rem;
+    overflow: hidden;
+}
+
+.faq-item summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 1rem 1.25rem;
+    font-weight: 600;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.faq-item summary::-webkit-details-marker {
+    display: none;
+}
+
+.faq-item summary::after {
+    content: "+";
+    color: var(--accent-primary);
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+.faq-item[open] summary::after {
+    content: "−";
+}
+
+.faq-item p {
+    color: var(--text-muted);
+    font-size: 0.94rem;
+    padding: 0 1.25rem 1.15rem;
+}
+
+.faq-toolbar {
+    max-width: 860px;
+    margin: 0 auto 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.faq-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.faq-filter,
+.faq-toggle-all {
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-main);
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color var(--transition), color var(--transition), background-color var(--transition);
+}
+
+.faq-filter:hover,
+.faq-toggle-all:hover {
+    border-color: var(--accent-primary);
+    color: var(--text-main);
+}
+
+.faq-filter.is-active {
+    background-color: var(--accent-soft);
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+}
+
+.faq-item.is-hidden {
+    display: none;
+}
+
+.faq-footer-cta {
+    max-width: 860px;
+    margin: 1.5rem auto 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.faq-footer-cta p {
+    color: var(--text-muted);
+    font-size: 0.94rem;
+    margin: 0;
+}
+
+@media (max-width: 640px) {
+    .carousel-btn {
+        display: none;
+    }
+}

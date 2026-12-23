@@ -7,17 +7,15 @@
     <title>Lazer Tech — Déclaration de prise en charge</title>
     <link rel="icon" type="image/png" sizes="32x32" href="assets/Logo_vectoriel_couleur_png.png">
     <link rel="apple-touch-icon" href="assets/Logo_vectoriel_couleur_png.png">
-    <meta name="description" content="Formulaire de déclaration de matériel et de prise en charge Lazer Tech (Noyon, Oise).">
+    <meta name="description" content="Formulaire rapide de déclaration pour dépôt en atelier ou envoi postal — Lazer Tech (Noyon, Oise).">
 
-    <!-- OpenGraph minimal -->
     <meta property="og:type" content="website">
     <meta property="og:locale" content="fr_FR">
     <meta property="og:site_name" content="Lazer Tech">
     <meta property="og:title" content="Lazer Tech — Déclaration de prise en charge">
-    <meta property="og:description" content="Formulaire de déclaration de matériel et de prise en charge Lazer Tech (Noyon, Oise).">
+    <meta property="og:description" content="Formulaire rapide de déclaration pour dépôt en atelier ou envoi postal — Lazer Tech (Noyon, Oise).">
     <meta property="og:image" content="https://lazertech60.fr/assets/Logo_vectoriel_couleur_png.png">
 
-    <!-- Police Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -27,7 +25,6 @@
 <body>
     <a href="#contenu-principal" class="skip-link">Aller au contenu principal</a>
 
-    <!-- ======================== HEADER / NAVIGATION ======================== -->
     <header class="site-header">
         <div class="container nav-wrapper">
             <a href="index.html" class="logo" aria-label="Lazer Tech — Accueil">
@@ -53,31 +50,28 @@
     </header>
 
     <main id="contenu-principal" tabindex="-1">
-        <!-- ======================== EN-TÊTE DE PAGE ======================== -->
         <section class="hero">
             <div class="container">
-                <span class="choice-tag">Dossier dépôt · Atelier &amp; Envoi postal</span>
+                <span class="choice-tag">Atelier &amp; Envoi postal</span>
                 <h1>Déclaration de prise en charge</h1>
                 <p class="hero-subtitle">
-                    Fiche à remplir pour le dépôt de votre appareil (en atelier ou par envoi postal) afin de rattacher votre dossier.
+                    2 minutes pour ouvrir votre dossier avant un dépôt à Noyon ou un envoi postal.
                 </p>
             </div>
         </section>
 
-        <!-- ======================== FORMULAIRE BPC ======================== -->
         <section class="section section-alt">
             <div class="container">
                 <form action="https://api.web3forms.com/submit" method="POST" class="legal-stack">
-                    <!-- Options Web3Forms -->
                     <input type="hidden" name="access_key" value="8e7a11bb-16ed-4245-ac68-bdb102672fa1">
                     <input type="hidden" name="subject" value="Nouvelle déclaration BPC — Lazer Tech">
                     <input type="hidden" name="from_name" value="Déclaration BPC — Lazer Tech">
                     <input type="hidden" name="redirect" value="https://lazertech60.fr/merci.html">
                     <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
 
-                    <!-- 1. INFORMATIONS CLIENT -->
+                    <!-- 1. COORDONNÉES & MODE DE DÉPÔT -->
                     <article class="transparency-card legal-card">
-                        <h3>1. Informations client</h3>
+                        <h3>1. Vos coordonnées &amp; mode de dépôt</h3>
                         <div class="form-stack">
                             <div class="form-grid">
                                 <label class="form-field">
@@ -85,41 +79,50 @@
                                     <input type="text" name="Nom_Prenom_Societe" required placeholder="Ex. Camille Dupont" class="form-control">
                                 </label>
                                 <label class="form-field">
-                                    <span>Téléphone *</span>
-                                    <input type="tel" name="Telephone" required placeholder="Ex. 06 12 34 56 78" class="form-control">
+                                    <span>Mode de prise en charge *</span>
+                                    <select name="Mode_Prise_En_Charge" required class="form-control">
+                                        <option value="Envoi postal">Envoi postal</option>
+                                        <option value="Dépôt atelier (Oise)">Dépôt atelier (Oise)</option>
+                                    </select>
                                 </label>
                             </div>
 
                             <div class="form-grid">
                                 <label class="form-field">
+                                    <span>Téléphone *</span>
+                                    <input type="tel" name="Telephone" required placeholder="Ex. 06 12 34 56 78" class="form-control">
+                                </label>
+                                <label class="form-field">
                                     <span>Email *</span>
                                     <input type="email" name="Email" required placeholder="Ex. camille@exemple.fr" class="form-control">
                                 </label>
-                                <label class="form-field">
-                                    <span>N° de Ticket (si déjà communiqué)</span>
-                                    <input type="text" name="Numero_Ticket" placeholder="Ex. BPC-2026-..." class="form-control">
-                                </label>
                             </div>
 
-                            <label class="form-field">
-                                <span>Adresse postale complète *</span>
-                                <input type="text" name="Adresse_Postale" required placeholder="N°, rue, code postal, ville" class="form-control">
-                            </label>
+                            <div class="form-grid">
+                                <label class="form-field">
+                                    <span>Adresse postale complète *</span>
+                                    <input type="text" name="Adresse_Postale" required placeholder="N°, rue, code postal, ville" class="form-control">
+                                </label>
+                                <label class="form-field">
+                                    <span>Référence paiement (si déjà réglé)</span>
+                                    <input type="text" name="Reference_Paiement" placeholder="Optionnel" class="form-control">
+                                </label>
+                            </div>
                         </div>
                     </article>
 
-                    <!-- 2. IDENTIFICATION DU MATÉRIEL -->
+                    <!-- 2. APPAREIL & PANNE -->
                     <article class="transparency-card legal-card">
-                        <h3>2. Identification du matériel</h3>
+                        <h3>2. L'appareil &amp; la panne</h3>
                         <div class="form-stack">
                             <div class="form-grid">
                                 <label class="form-field">
                                     <span>Type d'appareil *</span>
                                     <select name="Type_Materiel" required class="form-control">
+                                        <option value="Console">Console (PS5, Xbox, Switch...)</option>
                                         <option value="PC Portable">PC Portable</option>
                                         <option value="PC Bureau">PC Bureau</option>
-                                        <option value="Console">Console (PS5, Xbox, Switch...)</option>
-                                        <option value="Autre">Autre (à préciser ci-dessous)</option>
+                                        <option value="Autre">Autre</option>
                                     </select>
                                 </label>
                                 <label class="form-field">
@@ -130,101 +133,54 @@
 
                             <div class="form-grid">
                                 <label class="form-field">
-                                    <span>Numéro de Série (S/N) *</span>
-                                    <input type="text" name="Numero_Serie" required placeholder="Visible sous l'appareil ou dans la boîte" class="form-control">
+                                    <span>Numéro de Série (S/N)</span>
+                                    <input type="text" name="Numero_Serie" placeholder="Optionnel (sous l'appareil ou boîte)" class="form-control">
                                 </label>
                                 <label class="form-field">
-                                    <span>Date de dépôt ou d'envoi</span>
-                                    <input type="date" name="Date_Depot" class="form-control">
-                                </label>
-                            </div>
-
-                            <div class="form-grid">
-                                <label class="form-field">
-                                    <span>Accessoires confiés *</span>
-                                    <select name="Accessoires_Confies" required class="form-control">
-                                        <option value="Aucun (recommandé)">Aucun (recommandé)</option>
-                                        <option value="Chargeur">Chargeur</option>
-                                        <option value="Câbles">Câbles</option>
-                                        <option value="Housse">Housse</option>
-                                        <option value="Autre (préciser en détails)">Autre (à préciser ci-dessous)</option>
-                                    </select>
-                                </label>
-                                <label class="form-field">
-                                    <span>État esthétique constaté *</span>
-                                    <select name="Etat_Esthetique" required class="form-control">
-                                        <option value="Bon état">Bon état</option>
-                                        <option value="Rayures">Rayures</option>
-                                        <option value="Chocs">Chocs</option>
-                                        <option value="Fissures">Fissures</option>
+                                    <span>Besoin principal *</span>
+                                    <select name="Prestation_Demandee" required class="form-control">
+                                        <option value="Diagnostic complet">Diagnostic complet</option>
+                                        <option value="Nettoyage / Pâte thermique / Métal liquide">Nettoyage / Pâte thermique / Métal liquide</option>
+                                        <option value="Réinstallation OS">Réinstallation OS</option>
+                                        <option value="Changement de pièce">Changement de pièce</option>
                                     </select>
                                 </label>
                             </div>
 
                             <label class="form-field">
-                                <span>Détails complémentaires (accessoires, chocs, fissures...)</span>
-                                <textarea name="Details_Materiel" rows="2" placeholder="Précisez si besoin..." class="form-control"></textarea>
-                            </label>
-                        </div>
-                    </article>
-
-                    <!-- 3. DESCRIPTION DE LA PANNE ET INTERVENTION DEMANDÉE -->
-                    <article class="transparency-card legal-card">
-                        <h3>3. Description de la panne et intervention demandée</h3>
-                        <div class="form-stack">
-                            <label class="form-field">
-                                <span>Symptômes décrits *</span>
-                                <textarea name="Symptomes" rows="4" required placeholder="Expliquez la panne, depuis quand elle survient, ce qui s'est passé..." class="form-control"></textarea>
+                                <span>Symptômes &amp; accessoires joints *</span>
+                                <textarea name="Symptomes" rows="3" required placeholder="Décrivez la panne et précisez si vous joignez un câble/chargeur..." class="form-control"></textarea>
                             </label>
 
-                            <label class="form-field">
-                                <span>Prestation souhaitée *</span>
-                                <select name="Prestation_Demandee" required class="form-control">
-                                    <option value="Diagnostic complet">Diagnostic complet</option>
-                                    <option value="Nettoyage / Dépoussiérage / Pâte thermique">Nettoyage / Dépoussiérage / Pâte thermique</option>
-                                    <option value="Réinstallation OS">Réinstallation OS</option>
-                                    <option value="Intervention Micro-soudure (Atelier Tech)">Intervention Micro-soudure (Atelier Tech)</option>
-                                    <option value="Changement de pièce">Changement de pièce</option>
-                                </select>
-                            </label>
-                        </div>
-                    </article>
-
-                    <!-- 4. DONNÉES & ACCÈS (SIMPLIFIÉ) -->
-                    <article class="transparency-card legal-card">
-                        <h3>4. Données et accès à l'appareil</h3>
-                        <div class="form-stack">
                             <div class="form-grid">
                                 <label class="form-field">
-                                    <span>Vos données sont-elles sauvegardées ? *</span>
+                                    <span>Sauvegarde des données *</span>
                                     <select name="Sauvegarde_Donnees" required class="form-control">
                                         <option value="Oui">Oui, c'est fait</option>
-                                        <option value="Non concerné / Réinstallation">Non concerné / Réinstallation prévue</option>
-                                        <option value="Impossible (appareil HS)">Impossible (l'appareil ne démarre plus)</option>
+                                        <option value="Non concerné / Réinstallation">Non concerné</option>
+                                        <option value="Impossible (appareil HS)">Impossible (appareil HS)</option>
                                     </select>
                                 </label>
                                 <label class="form-field">
-                                    <span>Y a-t-il un verrouillage ou code d'accès ? *</span>
+                                    <span>Code / verrouillage *</span>
                                     <select name="Verrouillage_Present" required class="form-control">
                                         <option value="Non / Aucun">Non / Aucun</option>
-                                        <option value="Oui (code PIN / mot de passe / compte)">Oui (code PIN, mot de passe ou compte)</option>
-                                        <option value="Je ne sais pas">Je ne sais pas</option>
+                                        <option value="Oui (à donner au dépôt)">Oui (à donner au dépôt)</option>
                                     </select>
                                 </label>
                             </div>
-                            <p class="form-hint">En contrôle matériel seul, aucun accès aux fichiers personnels n'est nécessaire. Si un accès est requis pour les tests, vous pourrez le donner au moment du dépôt.</p>
                         </div>
                     </article>
 
-                    <!-- 5. CADRE LÉGAL & VALIDATION -->
+                    <!-- 3. VALIDATION -->
                     <article class="transparency-card legal-card">
-                        <h3>5. Cadre légal et validation</h3>
-                        <p>En validant cette déclaration, vous reconnaissez avoir pris connaissance et accepté les <a href="cgv.html" target="_blank" rel="noopener" class="link-accent">Conditions Générales de Vente (CGV)</a> ainsi que les conditions du bon de prise en charge : sauvegarde des données sous la responsabilité du client, obligation de moyens, confidentialité RGPD (données temporaires supprimées sous 15 jours après restitution), matériel non réclamé (5 €/jour après 3 mois, recyclage possible après 1 an), rupture éventuelle des scellés constructeur et limites techniques « No Fix » sur carte mère.</p>
+                        <h3>3. Validation</h3>
+                        <p>En validant, vous acceptez les <a href="cgv.html" target="_blank" rel="noopener" class="link-accent">CGV</a> : sauvegarde sous votre responsabilité, obligation de moyens, RGPD (données temporaires supprimées sous 15 jours après restitution), matériel non réclamé (5 €/jour après 3 mois, recyclage possible après 1 an) et limites techniques « No Fix ».</p>
 
                         <div class="form-stack">
                             <label class="form-check">
                                 <input type="checkbox" name="Acceptation_CGV_BPC" value="Oui" required>
-                                <span>J'ai lu et j'accepte les <a href="cgv.html" target="_blank" rel="noopener" class="link-accent">CGV</a> ainsi que les conditions de dépôt ci-dessus. *</span>
+                                <span>J'accepte les <a href="cgv.html" target="_blank" rel="noopener" class="link-accent">CGV</a> et les conditions de prise en charge. *</span>
                             </label>
 
                             <label class="form-check">
@@ -233,12 +189,12 @@
                             </label>
 
                             <label class="form-field">
-                                <span>Signature électronique (nom et prénom) *</span>
+                                <span>Signature (nom et prénom) *</span>
                                 <input type="text" name="Signature_Client" required placeholder="Ex. Camille Dupont" class="form-control">
                             </label>
 
                             <div class="form-actions">
-                                <button type="submit" class="btn btn-primary">Transmettre ma déclaration</button>
+                                <button type="submit" class="btn btn-primary">Envoyer ma déclaration</button>
                                 <span class="form-hint">Réception directe sur contact@lazertech60.fr</span>
                             </div>
                         </div>
@@ -248,7 +204,6 @@
         </section>
     </main>
 
-    <!-- ======================== FOOTER ======================== -->
     <footer class="site-footer">
         <div class="container">
             <div class="footer-grid">
