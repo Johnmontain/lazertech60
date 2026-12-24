@@ -1,0 +1,236 @@
+// Menu mobile (hamburger)
+const menuToggle = document.getElementById('menuToggle');
+const navMenu = document.getElementById('navMenu');
+
+if (menuToggle && navMenu) {
+    menuToggle.addEventListener('click', () => {
+        const isOpen = navMenu.classList.toggle('is-open');
+        menuToggle.setAttribute('aria-expanded', isOpen);
+        menuToggle.textContent = isOpen ? '✕' : '☰';
+    });
+
+    // Ferme le menu quand on clique sur un lien sur mobile
+    navMenu.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+            navMenu.classList.remove('is-open');
+            menuToggle.setAttribute('aria-expanded', 'false');
+            menuToggle.textContent = '☰';
+        });
+    });
+}
+
+// Mise à jour automatique de l'année dans le footer
+const yearSpan = document.getElementById('currentYear');
+if (yearSpan) {
+    yearSpan.textContent = new Date().getFullYear();
+}
+
+// Retour visuel & anti-double-clic sur les formulaires (après validation native)
+document.querySelectorAll('form').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+        if (!form.checkValidity()) return;
+
+        // Pour les formulaires envoi postal avec Stripe, le handler dédié gère l'état
+        if (form.hasAttribute('data-stripe-postal-url')) {
+            const modeSelect = form.querySelector('select[name="Mode_Prise_En_Charge"]');
+            const stripeBaseUrl = form.dataset.stripePostalUrl;
+            if (modeSelect && modeSelect.value === 'Envoi postal' && stripeBaseUrl && stripeBaseUrl.startsWith('http')) {
+                return;
+            }
+        }
+
+        const submitBtn = form.querySelector('button[type="submit"]');
+        if (!submitBtn) return;
+
+        if (form.dataset.submitting === 'true') {
+            event.preventDefault();
+            return;
+        }
+
+        form.dataset.submitting = 'true';
+        submitBtn.setAttribute('aria-busy', 'true');
+        submitBtn.style.pointerEvents = 'none';
+        submitBtn.style.opacity = '0.75';
+        submitBtn.textContent = 'Envoi en cours...';
+    });
+});
+
+// Flèches de défilement sur le carrousel d'avis
+document.querySelectorAll('.reviews-carousel-wrap').forEach((wrap) => {
+    const track = wrap.querySelector('.reviews-carousel');
+    const prevBtn = wrap.querySelector('[data-carousel-prev]');
+    const nextBtn = wrap.querySelector('[data-carousel-next]');
+    if (!track || !prevBtn || !nextBtn) return;
+
+    const getStep = () => {
+        const card = track.querySelector('.review-item');
+        if (!card) return 360;
+        const gap = parseFloat(getComputedStyle(track).gap) || 16;
+        return card.getBoundingClientRect().width + gap;
+    };
+
+    const updateButtons = () => {
+        const maxScroll = track.scrollWidth - track.clientWidth - 2;
+        prevBtn.disabled = track.scrollLeft <= 2;
+        nextBtn.disabled = track.scrollLeft >= maxScroll;
+        prevBtn.style.opacity = prevBtn.disabled ? '0.35' : '1';
+        nextBtn.style.opacity = nextBtn.disabled ? '0.35' : '1';
+    };
+
+    prevBtn.addEventListener('click', () => {
+        track.scrollBy({ left: -getStep(), behavior: 'smooth' });
+    });
+
+    nextBtn.addEventListener('click', () => {
+        track.scrollBy({ left: getStep(), behavior: 'smooth' });
+    });
+
+    track.addEventListener('scroll', updateButtons, { passive: true });
+    window.addEventListener('resize', updateButtons, { passive: true });
+    updateButtons();
+});
+
+// Filtres & Tout développer/réduire sur la FAQ
+const faqSection = document.getElementById('faq');
+if (faqSection) {
+    const filterButtons = faqSection.querySelectorAll('[data-faq-filter]');
+    const faqItems = Array.from(faqSection.querySelectorAll('.faq-item'));
+    const toggleAllBtn = faqSection.querySelector('[data-faq-toggle-all]');
+
+    const syncToggleLabel = () => {
+        if (!toggleAllBtn) return;
+        const visibleItems = faqItems.filter((item) => !item.classList.contains('is-hidden'));
+        const allOpen = visibleItems.length > 0 && visibleItems.every((item) => item.open);
+        toggleAllBtn.setAttribute('aria-expanded', String(allOpen));
+        toggleAllBtn.textContent = allOpen ? 'Tout réduire' : 'Tout développer';
+    };
+
+    filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const category = btn.dataset.faqFilter;
+            filterButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
+
+            faqItems.forEach((item) => {
+                const matches = category === 'all' || item.dataset.faqCat === category;
+                item.classList.toggle('is-hidden', !matches);
+            });
+
+            syncToggleLabel();
+        });
+    });
+
+    if (toggleAllBtn) {
+        toggleAllBtn.addEventListener('click', () => {
+            const visibleItems = faqItems.filter((item) => !item.classList.contains('is-hidden'));
+            const shouldOpen = !visibleItems.every((item) => item.open);
+            visibleItems.forEach((item) => {
+                item.open = shouldOpen;
+            });
+            syncToggleLabel();
+        });
+    }
+
+    faqItems.forEach((item) => {
+        item.addEventListener('toggle', syncToggleLabel);
+    });
+}
+
+// Redirection conditionnelle Stripe sur declaration.html (Option 1)
+document.querySelectorAll('form[data-stripe-postal-url]').forEach((form) => {
+    form.addEventListener('submit', async (event) => {
+        const modeSelect = form.querySelector('select[name="Mode_Prise_En_Charge"]');
+        if (!modeSelect || modeSelect.value !== 'Envoi postal') {
+            return; // Dépôt atelier : envoi classique vers merci.html?type=atelier
+        }
+
+        if (!form.checkValidity()) return;
+
+        const stripeBaseUrl = form.dataset.stripePostalUrl;
+        // Tant que le lien Stripe n'est pas configuré, on laisse le flux standard fonctionner
+        if (!stripeBaseUrl || !stripeBaseUrl.startsWith('http')) {
+            return;
+        }
+
+        event.preventDefault();
+
+        if (form.dataset.submitting === 'true') return;
+        form.dataset.submitting = 'true';
+
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const emailInput = form.querySelector('input[name="Email"]');
+        const clientEmail = emailInput ? emailInput.value.trim() : '';
+        const refCode = 'LT-' + Math.floor(1000 + Math.random() * 9000);
+
+        const formData = new FormData(form);
+        formData.set('Reference_Dossier', refCode);
+        formData.set('Statut_Paiement', 'En attente de paiement Stripe (45 €)');
+        formData.set('subject', `Nouvelle déclaration POSTALE [${refCode}] — Lazer Tech`);
+
+        if (submitBtn) {
+            submitBtn.setAttribute('aria-busy', 'true');
+            submitBtn.style.pointerEvents = 'none';
+            submitBtn.style.opacity = '0.75';
+            submitBtn.textContent = 'Redirection vers le paiement...';
+        }
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                headers: { Accept: 'application/json' }
+            });
+
+            if (!response.ok) throw new Error('Erreur Web3Forms');
+
+            const url = new URL(stripeBaseUrl);
+            url.searchParams.set('client_reference_id', refCode);
+            if (clientEmail) {
+                url.searchParams.set('prefilled_email', clientEmail);
+            }
+
+            window.location.href = url.toString();
+        } catch (err) {
+            alert("L'envoi de la déclaration a échoué. Vérifiez votre connexion et réessayez.");
+            form.dataset.submitting = 'false';
+            if (submitBtn) {
+                submitBtn.removeAttribute('aria-busy');
+                submitBtn.style.pointerEvents = '';
+                submitBtn.style.opacity = '';
+                submitBtn.textContent = 'Envoyer ma déclaration';
+            }
+        }
+    });
+});
+
+// Adaptation dynamique de merci.html selon l'origine (?type=atelier / ?type=postal)
+const merciTitle = document.getElementById('merciTitle');
+if (merciTitle) {
+    const params = new URLSearchParams(window.location.search);
+    const type = params.get('type');
+    const merciTag = document.getElementById('merciTag');
+    const merciSubtitle = document.getElementById('merciSubtitle');
+    const merciCardTitle = document.getElementById('merciCardTitle');
+    const merciCardText = document.getElementById('merciCardText');
+
+    if (type === 'postal') {
+        if (merciTag) merciTag.textContent = 'Paiement confirmé · Envoi postal';
+        merciTitle.textContent = 'Paiement bien reçu et déclaration transmise';
+        if (merciSubtitle) {
+            merciSubtitle.innerHTML = 'Votre forfait d\'envoi postal de <strong>45 € TTC</strong> a bien été réglé et votre dossier est enregistré.';
+        }
+        if (merciCardTitle) merciCardTitle.textContent = 'Prochaine étape : votre étiquette Colissimo';
+        if (merciCardText) {
+            merciCardText.textContent = 'Je prépare votre bon d\'envoi Colissimo ainsi que les conseils d\'emballage. Vous les recevrez par email sous 24h ouvrées à l\'adresse indiquée dans votre déclaration.';
+        }
+    } else if (type === 'atelier') {
+        if (merciTag) merciTag.textContent = 'Dépôt atelier';
+        merciTitle.textContent = 'Votre déclaration a bien été transmise';
+        if (merciSubtitle) {
+            merciSubtitle.innerHTML = 'Votre fiche de prise en charge pour un <strong>dépôt en atelier à Noyon</strong> est bien enregistrée sur contact@lazertech60.fr.';
+        }
+        if (merciCardTitle) merciCardTitle.textContent = 'Et maintenant ?';
+        if (merciCardText) {
+            merciCardText.textContent = 'Si vous avez déjà un rendez-vous, présentez-vous simplement avec votre appareil au créneau prévu. Sinon, je vous recontacte sous 24h ouvrées pour convenir du dépôt.';
+        }
+    }
+}
