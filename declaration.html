@@ -62,11 +62,14 @@
 
         <section class="section section-alt">
             <div class="container">
-                <form action="https://api.web3forms.com/submit" method="POST" class="legal-stack">
+                <form action="https://api.web3forms.com/submit"
+                      method="POST"
+                      class="legal-stack"
+                      data-stripe-postal-url="https://buy.stripe.com/test">
                     <input type="hidden" name="access_key" value="8e7a11bb-16ed-4245-ac68-bdb102672fa1">
                     <input type="hidden" name="subject" value="Nouvelle déclaration BPC — Lazer Tech">
                     <input type="hidden" name="from_name" value="Déclaration BPC — Lazer Tech">
-                    <input type="hidden" name="redirect" value="https://lazertech60.fr/merci.html">
+                    <input type="hidden" name="redirect" value="https://lazertech60.fr/merci.html?type=atelier">
                     <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
 
                     <!-- 1. COORDONNÉES & MODE DE DÉPÔT -->
