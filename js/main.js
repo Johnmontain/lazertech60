@@ -146,6 +146,27 @@ if (faqSection) {
     });
 }
 
+// Affichage & caractère obligatoire des infos colis selon le mode de prise en charge
+document.querySelectorAll('form[data-stripe-postal-url]').forEach((form) => {
+    const modeSelect = form.querySelector('select[name="Mode_Prise_En_Charge"]');
+    const colisBox = form.querySelector('#postalColisFields');
+    if (!modeSelect || !colisBox) return;
+
+    const colisInputs = colisBox.querySelectorAll('[data-postal-required]');
+
+    const syncPostalFields = () => {
+        const isPostal = modeSelect.value === 'Envoi postal';
+        colisBox.classList.toggle('is-hidden', !isPostal);
+        colisInputs.forEach((input) => {
+            input.required = isPostal;
+            if (!isPostal) input.value = '';
+        });
+    };
+
+    modeSelect.addEventListener('change', syncPostalFields);
+    syncPostalFields();
+});
+
 // Redirection conditionnelle Stripe sur declaration.html (Option 1)
 document.querySelectorAll('form[data-stripe-postal-url]').forEach((form) => {
     form.addEventListener('submit', async (event) => {
@@ -245,3 +266,102 @@ if (merciTitle) {
         }
     }
 }
+
+// 1. Pré-sélection de l'objet sur contact.html via ?objet=
+const contactObjetSelect = document.querySelector('form[action*="web3forms"] select[name="Objet"]');
+if (contactObjetSelect) {
+    const requestedObjet = new URLSearchParams(window.location.search).get('objet');
+    if (requestedObjet) {
+        const normalized = requestedObjet.trim().toLowerCase();
+        const match = Array.from(contactObjetSelect.options).find((opt) =>
+            opt.value.toLowerCase() === normalized || opt.value.toLowerCase().includes(normalized)
+        );
+        if (match) contactObjetSelect.value = match.value;
+    }
+}
+
+// 2. Boutons Copier (email / téléphone)
+document.querySelectorAll('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+        const text = btn.dataset.copy;
+        if (!text) return;
+        const original = btn.textContent;
+        try {
+            await navigator.clipboard.writeText(text);
+            btn.textContent = 'Copié ✓';
+            btn.classList.add('is-copied');
+            setTimeout(() => {
+                btn.textContent = original;
+                btn.classList.remove('is-copied');
+            }, 2000);
+        } catch (_) {
+            btn.textContent = text;
+        }
+    });
+});
+
+// 3. Déclaration unique : colis + checklist emballage + rappel verrouillage + objet mail
+document.querySelectorAll('form[data-stripe-postal-url]').forEach((form) => {
+    const modeSelect = form.querySelector('select[name="Mode_Prise_En_Charge"]');
+    const colisBox = form.querySelector('#postalColisFields');
+    const prepBox = form.querySelector('#postalPrepBox');
+    const lockSelect = form.querySelector('select[name="Verrouillage_Present"]');
+    const lockReminder = form.querySelector('#lockReminder');
+    const subjectInput = form.querySelector('input[name="subject"]');
+
+    const syncPostalBlock = () => {
+        if (!modeSelect) return;
+        const isPostal = modeSelect.value === 'Envoi postal';
+
+        if (colisBox) {
+            colisBox.classList.toggle('is-hidden', !isPostal);
+            colisBox.querySelectorAll('[data-postal-required]').forEach((input) => {
+                input.required = isPostal;
+                if (!isPostal) input.value = '';
+            });
+        }
+
+        if (prepBox) {
+            prepBox.classList.toggle('is-hidden', !isPostal);
+            prepBox.querySelectorAll('[data-postal-check]').forEach((cb) => {
+                cb.required = isPostal;
+                if (!isPostal) cb.checked = false;
+            });
+        }
+    };
+
+    const syncLockReminder = () => {
+        if (!lockSelect || !lockReminder) return;
+        lockReminder.classList.toggle('is-hidden', !lockSelect.value.startsWith('Oui'));
+    };
+
+    form.addEventListener('submit', () => {
+        if (!form.checkValidity()) return;
+        const modeTag = modeSelect && modeSelect.value === 'Envoi postal' ? 'POSTAL' : 'ATELIER';
+        const clientName = (form.querySelector('[name="Nom_Prenom_Societe"]')?.value || '').trim();
+        const model = (form.querySelector('[name="Marque_Modele"]')?.value || '').trim();
+        const need = (form.querySelector('[name="Prestation_Demandee"]')?.value || '').trim();
+        if (subjectInput) {
+            subjectInput.value = `[${modeTag}] BPC — ${clientName || 'Client'} (${model || 'Matériel'} · ${need})`;
+        }
+    });
+
+    modeSelect?.addEventListener('change', syncPostalBlock);
+    lockSelect?.addEventListener('change', syncLockReminder);
+    syncPostalBlock();
+    syncLockReminder();
+});
+
+// Objet dynamique sur le formulaire de contact
+document.querySelectorAll('form[action*="web3forms"]:not([data-stripe-postal-url])').forEach((form) => {
+    const subjectInput = form.querySelector('input[name="subject"]');
+    const objetSelect = form.querySelector('select[name="Objet"]');
+    const nameInput = form.querySelector('input[name="Nom_Prenom"]');
+    if (!subjectInput || !objetSelect) return;
+
+    form.addEventListener('submit', () => {
+        if (!form.checkValidity()) return;
+        const who = (nameInput?.value || 'Client').trim();
+        subjectInput.value = `[CONTACT] ${objetSelect.value} — ${who}`;
+    });
+});

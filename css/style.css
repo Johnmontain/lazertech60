@@ -655,6 +655,10 @@ textarea.form-control {
     color: var(--text-muted);
 }
 
+.is-hidden {
+    display: none;
+}
+
 /* ==========================================================================
    10. PAGES LÉGALES (CGV / MENTIONS LÉGALES)
    ========================================================================== */
@@ -1077,6 +1081,53 @@ textarea.form-control {
     color: var(--text-muted);
     font-size: 0.94rem;
     margin: 0;
+}
+
+/* Boutons Copier & actions sous avis */
+.copy-btn {
+    margin-left: 0.45rem;
+    padding: 0.22rem 0.6rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-main);
+    color: var(--accent-primary);
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    vertical-align: middle;
+    transition: border-color var(--transition), background-color var(--transition), color var(--transition);
+}
+
+.copy-btn:hover {
+    border-color: var(--accent-primary);
+    background-color: var(--bg-surface-hover);
+}
+
+.copy-btn.is-copied {
+    border-color: var(--success-color);
+    color: var(--success-color);
+}
+
+.reviews-footer-cta {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.reviews-footer-cta p {
+    color: var(--text-muted);
+    font-size: 0.94rem;
+    margin: 0;
+}
+
+.form-inline-note {
+    font-size: 0.85rem;
+    color: var(--accent-primary);
+    margin-top: 0.15rem;
 }
 
 @media (max-width: 640px) {

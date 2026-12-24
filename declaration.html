@@ -64,7 +64,6 @@
             <div class="container">
                 <form action="https://api.web3forms.com/submit"
                       method="POST"
-                      enctype="multipart/form-data"
                       class="legal-stack"
                       data-stripe-postal-url="https://buy.stripe.com/fZu4gB0Kcb2cbch0tG0Ba00">
                     <input type="hidden" name="access_key" value="8e7a11bb-16ed-4245-ac68-bdb102672fa1">
@@ -111,6 +110,28 @@
                                 <label class="form-field">
                                     <span>Référence paiement (si déjà réglé)</span>
                                     <input type="text" name="Reference_Paiement" placeholder="Optionnel" class="form-control">
+                                </label>
+                            </div>
+
+                            <div id="postalColisFields" class="form-grid">
+                                <label class="form-field">
+                                    <span>Dimensions du colis (L × l × h) *</span>
+                                    <input type="text" name="Dimensions_Colis" data-postal-required placeholder="Ex. 35 × 25 × 15 cm" class="form-control">
+                                </label>
+                                <label class="form-field">
+                                    <span>Poids estimé du colis *</span>
+                                    <input type="text" name="Poids_Colis" data-postal-required placeholder="Ex. 2,4 kg" class="form-control">
+                                </label>
+                            </div>
+
+                            <div id="postalPrepBox" class="form-stack">
+                                <label class="form-check">
+                                    <input type="checkbox" name="Colis_Carton_Calage" value="Oui" data-postal-check>
+                                    <span>Je confirme utiliser un carton rigide avec calage ≥ 5 cm et ne pas joindre de câble/accessoire inutile. *</span>
+                                </label>
+                                <label class="form-check">
+                                    <input type="checkbox" name="Colis_GPU_Photos" value="Oui" data-postal-check>
+                                    <span>Si tour PC : carte graphique retirée ou intérieur calé. J'ai pris des photos de l'appareil et du colis avant dépôt. *</span>
                                 </label>
                             </div>
                         </div>
@@ -174,6 +195,7 @@
                                     </select>
                                 </label>
                             </div>
+                            <p id="lockReminder" class="form-inline-note is-hidden">Ne saisissez pas votre mot de passe ici : il vous sera demandé en main propre ou par téléphone.</p>
                         </div>
                     </article>
 
@@ -181,6 +203,8 @@
                     <article class="transparency-card legal-card">
                         <h3>3. Validation</h3>
                         <p>En validant, vous acceptez les <a href="cgv.html" target="_blank" rel="noopener" class="link-accent">CGV</a> : sauvegarde sous votre responsabilité, obligation de moyens, RGPD (données temporaires supprimées sous 15 jours après restitution), matériel non réclamé (5 €/jour après 3 mois, recyclage possible après 1 an) et limites techniques « No Fix ».</p>
+
+                        <p class="form-notice"><strong>Relecture avant envoi :</strong> merci de vérifier vos coordonnées, le modèle exact et les symptômes. En cas d'écart constaté à réception (poids/dimensions hors gabarit, état non déclaré ou pièce différente), Lazer Tech peut suspendre l'intervention, proposer un ajustement tarifaire ou réexpédier l'appareil aux frais du client conformément aux CGV.</p>
 
                         <div class="form-stack">
                             <label class="form-check">
