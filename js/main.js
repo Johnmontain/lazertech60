@@ -146,36 +146,35 @@ if (faqSection) {
     });
 }
 
-// Affichage & caractère obligatoire des infos colis selon le mode de prise en charge
-document.querySelectorAll('form[data-stripe-postal-url]').forEach((form) => {
-    const modeSelect = form.querySelector('select[name="Mode_Prise_En_Charge"]');
-    const colisBox = form.querySelector('#postalColisFields');
-    if (!modeSelect || !colisBox) return;
-
-    const colisInputs = colisBox.querySelectorAll('[data-postal-required]');
-
-    const syncPostalFields = () => {
-        const isPostal = modeSelect.value === 'Envoi postal';
-        colisBox.classList.toggle('is-hidden', !isPostal);
-        colisInputs.forEach((input) => {
-            input.required = isPostal;
-            if (!isPostal) input.value = '';
-        });
-    };
-
-    modeSelect.addEventListener('change', syncPostalFields);
-    syncPostalFields();
-});
-
 // Redirection conditionnelle Stripe sur declaration.html (Option 1)
 document.querySelectorAll('form[data-stripe-postal-url]').forEach((form) => {
     form.addEventListener('submit', async (event) => {
         const modeSelect = form.querySelector('select[name="Mode_Prise_En_Charge"]');
-        if (!modeSelect || modeSelect.value !== 'Envoi postal') {
-            return; // Dépôt atelier : envoi classique vers merci.html?type=atelier
-        }
+        const subjectInput = form.querySelector('input[name="subject"]');
 
         if (!form.checkValidity()) return;
+
+        const isPostal = modeSelect && modeSelect.value === 'Envoi postal';
+        const modeTag = isPostal ? 'POSTAL' : 'ATELIER';
+        const clientName = (form.querySelector('[name="Nom_Prenom_Societe"]')?.value || '').trim();
+        const model = (form.querySelector('[name="Marque_Modele"]')?.value || '').trim();
+        const need = (form.querySelector('[name="Prestation_Demandee"]')?.value || '').trim();
+        const computedSubject = `[${modeTag}] BPC — ${clientName || 'Client'} (${model || 'Matériel'} · ${need})`;
+
+        if (subjectInput) {
+            subjectInput.value = computedSubject;
+        }
+
+        const redirectInput = form.querySelector('input[name="redirect"]');
+        if (redirectInput) {
+            redirectInput.value = isPostal
+                ? 'https://lazertech60.fr/merci.html?type=postal'
+                : 'https://lazertech60.fr/merci.html?type=atelier';
+        }
+
+        if (!isPostal) {
+            return; // Dépôt atelier : envoi classique vers merci.html?type=atelier
+        }
 
         const stripeBaseUrl = form.dataset.stripePostalUrl;
         // Tant que le lien Stripe n'est pas configuré, on laisse le flux standard fonctionner
@@ -300,14 +299,15 @@ document.querySelectorAll('[data-copy]').forEach((btn) => {
     });
 });
 
-// 3. Déclaration unique : colis + checklist emballage + rappel verrouillage + objet mail
+// 3. Déclaration unique : colis + checklist emballage + rappel tour PC + rappel verrouillage
 document.querySelectorAll('form[data-stripe-postal-url]').forEach((form) => {
     const modeSelect = form.querySelector('select[name="Mode_Prise_En_Charge"]');
     const colisBox = form.querySelector('#postalColisFields');
     const prepBox = form.querySelector('#postalPrepBox');
     const lockSelect = form.querySelector('select[name="Verrouillage_Present"]');
     const lockReminder = form.querySelector('#lockReminder');
-    const subjectInput = form.querySelector('input[name="subject"]');
+    const typeSelect = form.querySelector('select[name="Type_Materiel"]');
+    const towerBox = form.querySelector('#postalTowerBox');
 
     const syncPostalBlock = () => {
         if (!modeSelect) return;
@@ -328,6 +328,15 @@ document.querySelectorAll('form[data-stripe-postal-url]').forEach((form) => {
                 if (!isPostal) cb.checked = false;
             });
         }
+
+        const showTowerNotice = isPostal && typeSelect && typeSelect.value === 'PC Bureau';
+        if (towerBox) {
+            towerBox.classList.toggle('is-hidden', !showTowerNotice);
+            towerBox.querySelectorAll('[data-postal-tower-check]').forEach((cb) => {
+                cb.required = showTowerNotice;
+                if (!showTowerNotice) cb.checked = false;
+            });
+        }
     };
 
     const syncLockReminder = () => {
@@ -335,18 +344,8 @@ document.querySelectorAll('form[data-stripe-postal-url]').forEach((form) => {
         lockReminder.classList.toggle('is-hidden', !lockSelect.value.startsWith('Oui'));
     };
 
-    form.addEventListener('submit', () => {
-        if (!form.checkValidity()) return;
-        const modeTag = modeSelect && modeSelect.value === 'Envoi postal' ? 'POSTAL' : 'ATELIER';
-        const clientName = (form.querySelector('[name="Nom_Prenom_Societe"]')?.value || '').trim();
-        const model = (form.querySelector('[name="Marque_Modele"]')?.value || '').trim();
-        const need = (form.querySelector('[name="Prestation_Demandee"]')?.value || '').trim();
-        if (subjectInput) {
-            subjectInput.value = `[${modeTag}] BPC — ${clientName || 'Client'} (${model || 'Matériel'} · ${need})`;
-        }
-    });
-
     modeSelect?.addEventListener('change', syncPostalBlock);
+    typeSelect?.addEventListener('change', syncPostalBlock);
     lockSelect?.addEventListener('change', syncLockReminder);
     syncPostalBlock();
     syncLockReminder();

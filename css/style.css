@@ -656,7 +656,7 @@ textarea.form-control {
 }
 
 .is-hidden {
-    display: none;
+    display: none !important;
 }
 
 /* ==========================================================================
@@ -1133,5 +1133,56 @@ textarea.form-control {
 @media (max-width: 640px) {
     .carousel-btn {
         display: none;
+    }
+}
+
+/* Dimensions & poids du colis (L × l × H | Poids) */
+.colis-metrics {
+    display: flex;
+    align-items: flex-end;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.colis-dims {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    flex: 1 1 320px;
+}
+
+.colis-dims .form-field {
+    flex: 1 1 0;
+    min-width: 72px;
+}
+
+.colis-sep {
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 1rem;
+    padding-bottom: 0.72rem;
+    user-select: none;
+}
+
+.colis-divider {
+    width: 1px;
+    height: 2.6rem;
+    background-color: var(--border-color);
+    margin-bottom: 0.15rem;
+    flex-shrink: 0;
+}
+
+.colis-weight {
+    flex: 0 1 140px;
+    min-width: 110px;
+}
+
+@media (max-width: 640px) {
+    .colis-divider {
+        display: none;
+    }
+
+    .colis-weight {
+        flex: 1 1 100%;
     }
 }

@@ -113,25 +113,36 @@
                                 </label>
                             </div>
 
-                            <div id="postalColisFields" class="form-grid">
-                                <label class="form-field">
-                                    <span>Dimensions du colis (L × l × h) *</span>
-                                    <input type="text" name="Dimensions_Colis" data-postal-required placeholder="Ex. 35 × 25 × 15 cm" class="form-control">
-                                </label>
-                                <label class="form-field">
-                                    <span>Poids estimé du colis *</span>
-                                    <input type="text" name="Poids_Colis" data-postal-required placeholder="Ex. 2,4 kg" class="form-control">
+                            <div id="postalColisFields" class="colis-metrics">
+                                <div class="colis-dims">
+                                    <label class="form-field">
+                                        <span>Longueur (cm) *</span>
+                                        <input type="number" name="Colis_Longueur_cm" min="1" step="1" data-postal-required placeholder="35" class="form-control">
+                                    </label>
+                                    <span class="colis-sep" aria-hidden="true">×</span>
+                                    <label class="form-field">
+                                        <span>Largeur (cm) *</span>
+                                        <input type="number" name="Colis_Largeur_cm" min="1" step="1" data-postal-required placeholder="25" class="form-control">
+                                    </label>
+                                        <span class="colis-sep" aria-hidden="true">×</span>
+                                    <label class="form-field">
+                                        <span>Hauteur (cm) *</span>
+                                        <input type="number" name="Colis_Hauteur_cm" min="1" step="1" data-postal-required placeholder="15" class="form-control">
+                                    </label>
+                                </div>
+
+                                <span class="colis-divider" aria-hidden="true"></span>
+
+                                <label class="form-field colis-weight">
+                                    <span>Poids (kg) *</span>
+                                    <input type="number" name="Colis_Poids_kg" min="0.1" step="0.1" data-postal-required placeholder="2.4" class="form-control">
                                 </label>
                             </div>
 
                             <div id="postalPrepBox" class="form-stack">
                                 <label class="form-check">
                                     <input type="checkbox" name="Colis_Carton_Calage" value="Oui" data-postal-check>
-                                    <span>Je confirme utiliser un carton rigide avec calage ≥ 5 cm et ne pas joindre de câble/accessoire inutile. *</span>
-                                </label>
-                                <label class="form-check">
-                                    <input type="checkbox" name="Colis_GPU_Photos" value="Oui" data-postal-check>
-                                    <span>Si tour PC : carte graphique retirée ou intérieur calé. J'ai pris des photos de l'appareil et du colis avant dépôt. *</span>
+                                    <span>Envoi postal : carton rigide bien calé, sans câble ni accessoire inutile, avec photos avant dépôt. *</span>
                                 </label>
                             </div>
                         </div>
@@ -195,7 +206,15 @@
                                     </select>
                                 </label>
                             </div>
+
                             <p id="lockReminder" class="form-inline-note is-hidden">Ne saisissez pas votre mot de passe ici : il vous sera demandé en main propre ou par téléphone.</p>
+                            
+                            <div id="postalTowerBox" class="form-stack is-hidden">
+                                <label class="form-check">
+                                    <input type="checkbox" name="Colis_Tour_GPU_Calee" value="Oui" data-postal-tower-check>
+                                    <span>Envoi postal (PC tour) : carte graphique retirée ou intérieur calé pour éviter tout choc sur le port PCIe. *</span>
+                                </label>
+                            </div>
                         </div>
                     </article>
 
