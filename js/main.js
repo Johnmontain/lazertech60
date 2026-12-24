@@ -25,6 +25,17 @@ if (yearSpan) {
     yearSpan.textContent = new Date().getFullYear();
 }
 
+// Contrôle du nombre maximum de fichiers (ex. 1 à 3 photos sur declaration.html)
+document.querySelectorAll('input[type="file"][data-max-files]').forEach((input) => {
+    const maxFiles = parseInt(input.dataset.maxFiles, 10) || 3;
+    input.addEventListener('change', () => {
+        if (input.files.length > maxFiles) {
+            alert(`Vous pouvez joindre au maximum ${maxFiles} photos.`);
+            input.value = '';
+        }
+    });
+});
+
 // Retour visuel & anti-double-clic sur les formulaires (après validation native)
 document.querySelectorAll('form').forEach((form) => {
     form.addEventListener('submit', (event) => {

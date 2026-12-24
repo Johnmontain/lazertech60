@@ -64,8 +64,9 @@
             <div class="container">
                 <form action="https://api.web3forms.com/submit"
                       method="POST"
+                      enctype="multipart/form-data"
                       class="legal-stack"
-                      data-stripe-postal-url="https://buy.stripe.com/test_5kQdRb3Vf8V2c6v7Wz5kk01">
+                      data-stripe-postal-url="https://buy.stripe.com/fZu4gB0Kcb2cbch0tG0Ba00">
                     <input type="hidden" name="access_key" value="8e7a11bb-16ed-4245-ac68-bdb102672fa1">
                     <input type="hidden" name="subject" value="Nouvelle déclaration BPC — Lazer Tech">
                     <input type="hidden" name="from_name" value="Déclaration BPC — Lazer Tech">
@@ -75,6 +76,9 @@
                     <!-- 1. COORDONNÉES & MODE DE DÉPÔT -->
                     <article class="transparency-card legal-card">
                         <h3>1. Vos coordonnées &amp; mode de dépôt</h3>
+                        <p class="form-hint">
+                            <strong>Attention au mode de dépôt :</strong> sélectionnez <strong>Envoi postal</strong> uniquement si vous expédiez l'appareil par colis (redirection vers le forfait 45 €), ou <strong>Dépôt atelier (Oise)</strong> si vous venez le déposer directement à Noyon.
+                        </p>
                         <div class="form-stack">
                             <div class="form-grid">
                                 <label class="form-field">
@@ -153,6 +157,17 @@
                             <label class="form-field">
                                 <span>Symptômes &amp; accessoires joints *</span>
                                 <textarea name="Symptomes" rows="3" required placeholder="Décrivez la panne et précisez si vous joignez un câble/chargeur..." class="form-control"></textarea>
+                            </label>
+
+                            <label class="form-field">
+                                <span>Photos de l'appareil (1 à 3 photos — état esthétique, casse ou défaut)</span>
+                                <input type="file"
+                                       name="Photos_Appareil"
+                                       accept="image/jpeg,image/png,image/webp"
+                                       multiple
+                                       data-max-files="3"
+                                       class="form-control">
+                                <small class="form-hint">JPG, PNG ou WEBP · 3 photos maximum · pensez à montrer les ports, coques ou chocs éventuels.</small>
                             </label>
 
                             <div class="form-grid">
