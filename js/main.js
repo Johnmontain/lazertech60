@@ -364,3 +364,78 @@ document.querySelectorAll('form[action*="web3forms"]:not([data-stripe-postal-url
         subjectInput.value = `[CONTACT] ${objetSelect.value} — ${who}`;
     });
 });
+
+// 4. Autocomplétion d'adresse française (API Adresse data.gouv.fr)
+const adresseRueInput = document.getElementById('adresseRue');
+const codePostalInput = document.getElementById('codePostal');
+const villeCommuneInput = document.getElementById('villeCommune');
+const addressSuggestions = document.getElementById('addressSuggestions');
+
+if (adresseRueInput && codePostalInput && villeCommuneInput && addressSuggestions) {
+    let addressTimer = null;
+
+    const hideSuggestions = () => {
+        addressSuggestions.classList.add('is-hidden');
+        addressSuggestions.innerHTML = '';
+    };
+
+    adresseRueInput.addEventListener('input', () => {
+        const query = adresseRueInput.value.trim();
+        clearTimeout(addressTimer);
+
+        if (query.length < 4) {
+            hideSuggestions();
+            return;
+        }
+
+        addressTimer = setTimeout(async () => {
+            try {
+                const url = `https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(query)}&limit=5`;
+                const res = await fetch(url);
+                if (!res.ok) return;
+                const data = await res.json();
+
+                addressSuggestions.innerHTML = '';
+                if (!data.features || data.features.length === 0) {
+                    hideSuggestions();
+                    return;
+                }
+
+                data.features.forEach((feature) => {
+                    const props = feature.properties;
+                    const li = document.createElement('li');
+                    li.setAttribute('role', 'option');
+                    li.setAttribute('tabindex', '0');
+                    li.textContent = props.label;
+
+                    const selectAddress = () => {
+                        adresseRueInput.value = props.name || props.label;
+                        codePostalInput.value = props.postcode || '';
+                        villeCommuneInput.value = props.city || '';
+                        hideSuggestions();
+                    };
+
+                    li.addEventListener('click', selectAddress);
+                    li.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            selectAddress();
+                        }
+                    });
+
+                    addressSuggestions.appendChild(li);
+                });
+
+                addressSuggestions.classList.remove('is-hidden');
+            } catch (_) {
+                hideSuggestions();
+            }
+        }, 250);
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.address-autocomplete')) {
+            hideSuggestions();
+        }
+    });
+}

@@ -1186,3 +1186,41 @@ textarea.form-control {
         flex: 1 1 100%;
     }
 }
+
+/* Autocomplétion d'adresse (API BAN) */
+.address-autocomplete {
+    position: relative;
+}
+
+.address-suggestions {
+    position: absolute;
+    top: calc(100% + 0.3rem);
+    left: 0;
+    right: 0;
+    z-index: 30;
+    list-style: none;
+    margin: 0;
+    padding: 0.35rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.address-suggestions li {
+    padding: 0.6rem 0.75rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: var(--text-main);
+    transition: background-color var(--transition), color var(--transition);
+}
+
+.address-suggestions li:hover,
+.address-suggestions li:focus-visible {
+    background-color: var(--accent-soft);
+    color: var(--accent-primary);
+    outline: none;
+}

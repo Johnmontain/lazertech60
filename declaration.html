@@ -102,14 +102,41 @@
                                 </label>
                             </div>
 
+                            <div class="form-field address-autocomplete">
+                                <label for="adresseRue">Numéro et nom de rue *</label>
+                                <input type="text"
+                                       id="adresseRue"
+                                       name="Adresse_Rue"
+                                       required
+                                       autocomplete="street-address"
+                                       placeholder="Ex. 12 rue de Paris"
+                                       class="form-control">
+                                <ul id="addressSuggestions" class="address-suggestions is-hidden" role="listbox" aria-label="Suggestions d'adresses"></ul>
+                            </div>
+
                             <div class="form-grid">
                                 <label class="form-field">
-                                    <span>Adresse postale complète *</span>
-                                    <input type="text" name="Adresse_Postale" required placeholder="N°, rue, code postal, ville" class="form-control">
+                                    <span>Code postal *</span>
+                                    <input type="text"
+                                           id="codePostal"
+                                           name="Code_Postal"
+                                           required
+                                           inputmode="numeric"
+                                           pattern="[0-9]{5}"
+                                           maxlength="5"
+                                           autocomplete="postal-code"
+                                           placeholder="Ex. 60400"
+                                           class="form-control">
                                 </label>
                                 <label class="form-field">
-                                    <span>Référence paiement (si déjà réglé)</span>
-                                    <input type="text" name="Reference_Paiement" placeholder="Optionnel" class="form-control">
+                                    <span>Ville / Commune *</span>
+                                    <input type="text"
+                                           id="villeCommune"
+                                           name="Ville_Commune"
+                                           required
+                                           autocomplete="address-level2"
+                                           placeholder="Ex. Noyon"
+                                           class="form-control">
                                 </label>
                             </div>
 
