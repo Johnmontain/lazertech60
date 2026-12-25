@@ -44,8 +44,9 @@ document.querySelectorAll('form').forEach((form) => {
         // Pour les formulaires envoi postal avec Stripe, le handler dédié gère l'état
         if (form.hasAttribute('data-stripe-postal-url')) {
             const modeSelect = form.querySelector('select[name="Mode_Prise_En_Charge"]');
-            const stripeBaseUrl = form.dataset.stripePostalUrl;
-            if (modeSelect && modeSelect.value === 'Envoi postal' && stripeBaseUrl && stripeBaseUrl.startsWith('http')) {
+            const weightSelect = form.querySelector('select[name="Colis_Poids_Max"]');
+            const weightTier = weightSelect ? weightSelect.value : '';
+            if (modeSelect && modeSelect.value === 'Envoi postal' && (weightTier === '2kg' || weightTier === '5kg')) {
                 return;
             }
         }
@@ -146,7 +147,7 @@ if (faqSection) {
     });
 }
 
-// Redirection conditionnelle Stripe sur declaration.html (Option 1)
+// Redirection conditionnelle Stripe sur declaration.html (tranches de poids)
 document.querySelectorAll('form[data-stripe-postal-url]').forEach((form) => {
     form.addEventListener('submit', async (event) => {
         const modeSelect = form.querySelector('select[name="Mode_Prise_En_Charge"]');
@@ -166,19 +167,40 @@ document.querySelectorAll('form[data-stripe-postal-url]').forEach((form) => {
         }
 
         const redirectInput = form.querySelector('input[name="redirect"]');
-        if (redirectInput) {
-            redirectInput.value = isPostal
-                ? 'https://lazertech60.fr/merci.html?type=postal'
-                : 'https://lazertech60.fr/merci.html?type=atelier';
-        }
 
         if (!isPostal) {
+            if (redirectInput) {
+                redirectInput.value = 'https://lazertech60.fr/merci.html?type=atelier';
+            }
             return; // Dépôt atelier : envoi classique vers merci.html?type=atelier
         }
 
-        const stripeBaseUrl = form.dataset.stripePostalUrl;
-        // Tant que le lien Stripe n'est pas configuré, on laisse le flux standard fonctionner
-        if (!stripeBaseUrl || !stripeBaseUrl.startsWith('http')) {
+        const weightTier = form.querySelector('select[name="Colis_Poids_Max"]')?.value || '';
+        const stripeLightUrl = form.dataset.stripePostalUrl;
+        const stripeMidUrl =
+            form.getAttribute('data-stripe-postal-2-5kg-url') ||
+            form.dataset.stripePostal25KgUrl ||
+            form.dataset.stripePostal25kgUrl;
+
+        let targetStripeUrl = '';
+        let tierLabel = 'Sur devis (> 5 kg)';
+
+        if (weightTier === '2kg' && stripeLightUrl && stripeLightUrl.startsWith('http')) {
+            targetStripeUrl = stripeLightUrl;
+            tierLabel = 'Forfait postal ≤ 2 kg (45 €)';
+        } else if (weightTier === '5kg' && stripeMidUrl && stripeMidUrl.startsWith('http')) {
+            targetStripeUrl = stripeMidUrl;
+            tierLabel = 'Forfait postal 2–5 kg (59 €)';
+        }
+
+        // Si > 5 kg ou lien Stripe non configuré : redirection vers devis-postal
+        if (!targetStripeUrl) {
+            if (redirectInput) {
+                redirectInput.value = 'https://lazertech60.fr/merci.html?type=devis-postal';
+            }
+            if (subjectInput) {
+                subjectInput.value = `[POSTAL - DEVIS] BPC — ${clientName || 'Client'} (${model || 'Matériel'} · ${tierLabel})`;
+            }
             return;
         }
 
@@ -194,8 +216,9 @@ document.querySelectorAll('form[data-stripe-postal-url]').forEach((form) => {
 
         const formData = new FormData(form);
         formData.set('Reference_Dossier', refCode);
-        formData.set('Statut_Paiement', 'En attente de paiement Stripe (45 €)');
-        formData.set('subject', `Nouvelle déclaration POSTALE [${refCode}] — Lazer Tech`);
+        formData.set('Tranche_Poids_Postal', tierLabel);
+        formData.set('Statut_Paiement', `En attente de paiement Stripe (${tierLabel})`);
+        formData.set('subject', `Nouvelle déclaration POSTALE [${refCode}] — ${tierLabel}`);
 
         if (submitBtn) {
             submitBtn.setAttribute('aria-busy', 'true');
@@ -213,7 +236,7 @@ document.querySelectorAll('form[data-stripe-postal-url]').forEach((form) => {
 
             if (!response.ok) throw new Error('Erreur Web3Forms');
 
-            const url = new URL(stripeBaseUrl);
+            const url = new URL(targetStripeUrl);
             url.searchParams.set('client_reference_id', refCode);
             if (clientEmail) {
                 url.searchParams.set('prefilled_email', clientEmail);
@@ -233,7 +256,7 @@ document.querySelectorAll('form[data-stripe-postal-url]').forEach((form) => {
     });
 });
 
-// Adaptation dynamique de merci.html selon l'origine (?type=atelier / ?type=postal)
+// Adaptation dynamique de merci.html selon l'origine (?type=atelier / ?type=postal / ?type=devis-postal)
 const merciTitle = document.getElementById('merciTitle');
 if (merciTitle) {
     const params = new URLSearchParams(window.location.search);
@@ -247,11 +270,21 @@ if (merciTitle) {
         if (merciTag) merciTag.textContent = 'Paiement confirmé · Envoi postal';
         merciTitle.textContent = 'Paiement bien reçu et déclaration transmise';
         if (merciSubtitle) {
-            merciSubtitle.innerHTML = 'Votre forfait d\'envoi postal de <strong>45 € TTC</strong> a bien été réglé et votre dossier est enregistré.';
+            merciSubtitle.innerHTML = 'Votre <strong>forfait d\'envoi postal</strong> a bien été réglé et votre dossier est enregistré.';
         }
         if (merciCardTitle) merciCardTitle.textContent = 'Prochaine étape : votre étiquette Colissimo';
         if (merciCardText) {
             merciCardText.textContent = 'Je prépare votre bon d\'envoi Colissimo ainsi que les conseils d\'emballage. Vous les recevrez par email sous 24h ouvrées à l\'adresse indiquée dans votre déclaration.';
+        }
+    } else if (type === 'devis-postal') {
+        if (merciTag) merciTag.textContent = 'Demande enregistrée · Colis > 5 kg';
+        merciTitle.textContent = 'Votre demande de devis postal est bien transmise';
+        if (merciSubtitle) {
+            merciSubtitle.innerHTML = 'Votre déclaration pour un <strong>colis de plus de 5 kg</strong> a bien été enregistrée sur contact@lazertech60.fr.';
+        }
+        if (merciCardTitle) merciCardTitle.textContent = 'Prochaine étape : votre devis transport';
+        if (merciCardText) {
+            merciCardText.textContent = 'Je vérifie les dimensions et le poids indiqués pour vous envoyer sous 24h ouvrées un devis précis de transport aller-retour ainsi que le lien de règlement.';
         }
     } else if (type === 'atelier') {
         if (merciTag) merciTag.textContent = 'Dépôt atelier';
