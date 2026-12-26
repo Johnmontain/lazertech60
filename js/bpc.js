@@ -224,9 +224,71 @@
         }
     });
 
+    // 5. Synchronisation propre des <select> et signatures <canvas> à l'impression
+    let printPrepActive = false;
+
+    const syncPrintMirrors = (enable) => {
+        if (enable && printPrepActive) return;
+        if (!enable && !printPrepActive) return;
+
+        document.querySelectorAll('.bpc-sheet select').forEach((sel) => {
+            const next = sel.nextElementSibling;
+            if (enable) {
+                if (next && next.classList.contains('bpc-print-select-mirror')) return;
+                const mirror = document.createElement('div');
+                mirror.className = 'bpc-print-select-mirror';
+                mirror.textContent = sel.options[sel.selectedIndex]?.textContent || '';
+                sel.classList.add('bpc-print-hide-select');
+                sel.insertAdjacentElement('afterend', mirror);
+            } else if (next && next.classList.contains('bpc-print-select-mirror')) {
+                next.remove();
+                sel.classList.remove('bpc-print-hide-select');
+            }
+        });
+
+        document.querySelectorAll('.bpc-sig-card canvas').forEach((canvas) => {
+            const next = canvas.nextElementSibling;
+            if (enable) {
+                if (next && next.classList.contains('bpc-print-sig-img')) return;
+                const img = document.createElement('img');
+                img.className = 'bpc-print-sig-img';
+                img.alt = 'Signature';
+                try {
+                    img.src = canvas.toDataURL('image/png');
+                } catch (_) {
+                    return;
+                }
+                canvas.classList.add('bpc-print-hide-canvas');
+                canvas.insertAdjacentElement('afterend', img);
+            } else if (next && next.classList.contains('bpc-print-sig-img')) {
+                next.remove();
+                canvas.classList.remove('bpc-print-hide-canvas');
+            }
+        });
+
+        printPrepActive = enable;
+    };
+
     getEl('btnPrint')?.addEventListener('click', () => {
-        window.print();
+        syncPrintMirrors(true);
+        requestAnimationFrame(() => {
+            window.print();
+            setTimeout(() => syncPrintMirrors(false), 600);
+        });
     });
+
+    window.addEventListener('beforeprint', () => syncPrintMirrors(true));
+    window.addEventListener('afterprint', () => syncPrintMirrors(false));
+
+    const printMql = window.matchMedia?.('print');
+    if (printMql) {
+        const onPrintChange = (e) => syncPrintMirrors(Boolean(e.matches));
+        if (typeof printMql.addEventListener === 'function') {
+            printMql.addEventListener('change', onPrintChange);
+        } else if (typeof printMql.addListener === 'function') {
+            printMql.addListener(onPrintChange);
+        }
+    }
 
     getEl('btnCopyLink')?.addEventListener('click', async (e) => {
         const btn = e.currentTarget;
@@ -268,28 +330,6 @@
         getEl('prefillStatus')?.classList.add('is-hidden');
         setTodayDate();
     });
-
-    // 5. Synchronisation propre des <select> à l'impression (iPad & PC identiques)
-    const syncSelectPrintMirrors = (enable) => {
-        document.querySelectorAll('.bpc-sheet select').forEach((sel) => {
-            const next = sel.nextElementSibling;
-            if (enable) {
-                if (next && next.classList.contains('bpc-print-select-mirror')) return;
-                const mirror = document.createElement('div');
-                mirror.className = 'bpc-print-select-mirror';
-                const label = sel.options[sel.selectedIndex]?.textContent || '';
-                mirror.textContent = label;
-                sel.classList.add('bpc-print-hide-select');
-                sel.insertAdjacentElement('afterend', mirror);
-            } else if (next && next.classList.contains('bpc-print-select-mirror')) {
-                next.remove();
-                sel.classList.remove('bpc-print-hide-select');
-            }
-        });
-    };
-
-    window.addEventListener('beforeprint', () => syncSelectPrintMirrors(true));
-    window.addEventListener('afterprint', () => syncSelectPrintMirrors(false));
 
     // Initialisation
     setTodayDate();
