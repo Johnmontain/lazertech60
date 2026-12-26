@@ -491,7 +491,7 @@ body.bpc-body {
    ========================================================================== */
 @page {
     size: A4 portrait;
-    margin: 7mm 6mm 11mm 6mm;
+    margin: 8mm 7mm 10mm 7mm;
 }
 
 @media print {
@@ -499,8 +499,8 @@ body.bpc-body {
         background: #FFFFFF !important;
         color: #111827 !important;
         padding: 0 !important;
-        font-size: 8.2pt;
-        line-height: 1.28;
+        font-size: 8.5pt;
+        line-height: 1.3;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
     }
@@ -519,8 +519,6 @@ body.bpc-body {
         border: 1.5px solid #0E7490 !important;
         border-radius: 6px !important;
         padding: 5mm 5mm 4mm !important;
-        box-decoration-break: clone;
-        -webkit-box-decoration-break: clone;
     }
 
     .bpc-logo-screen {
@@ -559,9 +557,7 @@ body.bpc-body {
     .bpc-sec__title {
         color: #0E7490 !important;
         margin-bottom: 0.28rem !important;
-        font-size: 7.4pt !important;
-        break-after: avoid;
-        page-break-after: avoid;
+        font-size: 7.5pt !important;
     }
 
     .bpc-field input,
@@ -571,67 +567,62 @@ body.bpc-body {
         color: #111827 !important;
         border: 1px solid #9CA3AF !important;
         padding: 0.2rem 0.35rem !important;
-        font-size: 7.8pt !important;
-        overflow: visible !important;
-        text-overflow: clip !important;
+        font-size: 8pt !important;
     }
 
     .bpc-etat-grid {
         display: grid !important;
-        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-        gap: 0.25rem !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 0.28rem !important;
     }
 
     .bpc-etat-chip {
         display: flex !important;
         align-items: center !important;
-        justify-content: flex-start !important;
-        gap: 0.3rem !important;
+        gap: 0.35rem !important;
         background: #FFFFFF !important;
         color: #111827 !important;
         border: 1px solid #6B7280 !important;
-        padding: 0.22rem 0.32rem !important;
-        font-size: 7.1pt !important;
-        line-height: 1.15 !important;
-        white-space: normal !important;
-        break-inside: avoid;
-        page-break-inside: avoid;
-    }
-
-    .bpc-etat-chip > span {
-        overflow: visible !important;
-        text-overflow: clip !important;
+        padding: 0.22rem 0.38rem !important;
+        font-size: 7.5pt !important;
         white-space: normal !important;
     }
 
-    .bpc-etat-chip input[type="checkbox"],
+    .bpc-etat-chip input[type="checkbox"] {
+        width: 12px !important;
+        height: 12px !important;
+        flex: 0 0 12px !important;
+        margin: 0 !important;
+    }
+
+    .bpc-checks--grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.25rem 0.6rem !important;
+    }
+
+    .bpc-checks label,
+    .bpc-optin {
+        display: flex !important;
+        align-items: flex-start !important;
+        gap: 0.35rem !important;
+        color: #111827 !important;
+        font-size: 7.6pt !important;
+    }
+
     .bpc-checks input[type="checkbox"],
     .bpc-optin input[type="checkbox"] {
-        -webkit-appearance: none !important;
-        appearance: none !important;
-        width: 11px !important;
-        height: 11px !important;
-        min-width: 11px !important;
-        flex: 0 0 11px !important;
-        border: 1.2px solid #0E7490 !important;
-        border-radius: 2px !important;
-        background: #FFFFFF !important;
-        margin: 0 !important;
-        box-shadow: inset 0 0 0 2px #FFFFFF !important;
-    }
-
-    .bpc-etat-chip input[type="checkbox"]:checked,
-    .bpc-checks input[type="checkbox"]:checked,
-    .bpc-optin input[type="checkbox"]:checked {
-        background: #0E7490 !important;
-        box-shadow: inset 0 0 0 2px #FFFFFF, inset 0 0 0 10px #0E7490 !important;
+        width: 12px !important;
+        height: 12px !important;
+        flex: 0 0 12px !important;
+        margin-top: 0.12rem !important;
     }
 
     .bpc-note {
         background: #F3F4F6 !important;
         border-left: 3px solid #0E7490 !important;
         padding: 0.28rem 0.45rem !important;
-        font-size: 7pt !important;
+        font-size: 7.2pt !important;
     }
 
     .bpc-legal {
@@ -642,8 +633,8 @@ body.bpc-body {
     }
 
     .bpc-legal ul {
-        font-size: 6.5pt !important;
-        line-height: 1.22 !important;
+        font-size: 6.6pt !important;
+        line-height: 1.24 !important;
     }
 
     .bpc-sigs {
@@ -657,12 +648,10 @@ body.bpc-body {
         background: #FFFFFF !important;
         border: 1px solid #9CA3AF !important;
         padding: 0.3rem !important;
-        break-inside: avoid;
-        page-break-inside: avoid;
     }
 
     .bpc-sig-card canvas {
-        height: 52px !important;
+        height: 54px !important;
         border: 1px solid #9CA3AF !important;
     }
 }
