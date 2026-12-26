@@ -538,20 +538,20 @@ body.bpc-body {
 
     .bpc-logo-print {
         display: block !important;
-        height: 36px !important;
+        height: 46px !important;
         width: auto !important;
         flex-shrink: 0 !important;
     }
 
     .bpc-head {
-        display: grid !important;
-        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) !important;
-        align-items: center !important;
-        gap: 0.65rem !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 0.55rem !important;
         width: 100% !important;
         max-width: 100% !important;
         border-bottom: 2px solid #0E7490 !important;
-        padding-bottom: 0.45rem !important;
+        padding-bottom: 0.5rem !important;
         margin-bottom: 0.55rem !important;
         break-after: avoid;
         page-break-after: avoid;
@@ -560,21 +560,35 @@ body.bpc-body {
     .bpc-brand {
         display: flex !important;
         align-items: center !important;
-        gap: 0.55rem !important;
+        gap: 0.85rem !important;
+        width: 100% !important;
         min-width: 0 !important;
         flex: none !important;
+        padding: 0.35rem 0.5rem !important;
+        background: #F8FAFC !important;
+        border: 1px solid #CBD5E1 !important;
+        border-radius: 5px !important;
     }
 
     .bpc-brand h1 {
-        font-size: 9.8pt !important;
-        line-height: 1.15 !important;
-        margin-bottom: 0.15rem !important;
+        font-size: 10.6pt !important;
+        font-weight: 800 !important;
+        line-height: 1.2 !important;
+        color: #0F172A !important;
+        margin-bottom: 0.2rem !important;
+    }
+
+    .bpc-head__meta {
+        font-size: 7.4pt !important;
+        line-height: 1.35 !important;
+        color: #334155 !important;
     }
 
     .bpc-ticket {
         display: grid !important;
         grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-        gap: 0.3rem !important;
+        gap: 0.5rem !important;
+        width: 100% !important;
         min-width: 0 !important;
         max-width: none !important;
         flex: none !important;
@@ -587,30 +601,26 @@ body.bpc-body {
     }
 
     .bpc-ticket .bpc-field label {
-        font-size: 6.2pt !important;
-        line-height: 1.15 !important;
+        font-size: 7pt !important;
+        font-weight: 700 !important;
+        line-height: 1.2 !important;
         white-space: nowrap !important;
         overflow: hidden !important;
         text-overflow: ellipsis !important;
+        color: #0E7490 !important;
     }
 
     .bpc-ticket .bpc-field input {
-        padding: 0.2rem 0.3rem !important;
-        font-size: 7.4pt !important;
-        min-height: 22px !important;
+        padding: 0.28rem 0.45rem !important;
+        font-size: 8.2pt !important;
+        min-height: 26px !important;
     }
 
-    .bpc-head__meta,
     .bpc-field label,
     .bpc-legal ul,
     .bpc-note,
     .bpc-sig-foot {
         color: #374151 !important;
-    }
-
-    .bpc-head__meta {
-        font-size: 6.7pt !important;
-        line-height: 1.25 !important;
     }
 
     .bpc-sec {
