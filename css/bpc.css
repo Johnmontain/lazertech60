@@ -491,7 +491,7 @@ body.bpc-body {
    ========================================================================== */
 @page {
     size: A4 portrait;
-    margin: 8mm 7mm 8mm 7mm;
+    margin: 7mm 6mm 11mm 6mm;
 }
 
 @media print {
@@ -499,8 +499,8 @@ body.bpc-body {
         background: #FFFFFF !important;
         color: #111827 !important;
         padding: 0 !important;
-        font-size: 8.5pt;
-        line-height: 1.3;
+        font-size: 8.2pt;
+        line-height: 1.28;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
     }
@@ -518,7 +518,7 @@ body.bpc-body {
         background: #FFFFFF !important;
         border: 1.5px solid #0E7490 !important;
         border-radius: 6px !important;
-        padding: 6mm 6mm 5mm !important;
+        padding: 5mm 5mm 4mm !important;
         box-decoration-break: clone;
         -webkit-box-decoration-break: clone;
     }
@@ -533,8 +533,8 @@ body.bpc-body {
 
     .bpc-head {
         border-bottom: 2px solid #0E7490 !important;
-        padding-bottom: 0.4rem !important;
-        margin-bottom: 0.45rem !important;
+        padding-bottom: 0.35rem !important;
+        margin-bottom: 0.4rem !important;
         break-after: avoid;
         page-break-after: avoid;
     }
@@ -548,8 +548,8 @@ body.bpc-body {
     }
 
     .bpc-sec {
-        padding: 0.4rem 0.5rem !important;
-        margin-bottom: 0.45rem !important;
+        padding: 0.35rem 0.45rem !important;
+        margin-bottom: 0.38rem !important;
         border: 1px solid #CBD5E1 !important;
         border-radius: 4px !important;
         break-inside: avoid;
@@ -558,8 +558,8 @@ body.bpc-body {
 
     .bpc-sec__title {
         color: #0E7490 !important;
-        margin-bottom: 0.3rem !important;
-        font-size: 7.5pt !important;
+        margin-bottom: 0.28rem !important;
+        font-size: 7.4pt !important;
         break-after: avoid;
         page-break-after: avoid;
     }
@@ -570,27 +570,32 @@ body.bpc-body {
         background: #FFFFFF !important;
         color: #111827 !important;
         border: 1px solid #9CA3AF !important;
-        padding: 0.22rem 0.35rem !important;
-        font-size: 8pt !important;
+        padding: 0.2rem 0.35rem !important;
+        font-size: 7.8pt !important;
         overflow: visible !important;
         text-overflow: clip !important;
     }
 
-    /* Grille compacte sans troncature sur iPad */
     .bpc-etat-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-        gap: 0.28rem !important;
+        display: grid !important;
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        gap: 0.25rem !important;
     }
 
     .bpc-etat-chip {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 0.3rem !important;
         background: #FFFFFF !important;
         color: #111827 !important;
         border: 1px solid #6B7280 !important;
-        padding: 0.24rem 0.4rem !important;
-        font-size: 7.5pt !important;
-        gap: 0.35rem !important;
+        padding: 0.22rem 0.32rem !important;
+        font-size: 7.1pt !important;
+        line-height: 1.15 !important;
         white-space: normal !important;
-        line-height: 1.2 !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
     }
 
     .bpc-etat-chip > span {
@@ -599,71 +604,51 @@ body.bpc-body {
         white-space: normal !important;
     }
 
-    /* Case à cocher custom pour éviter le rendu Safari/iPadOS décalé */
     .bpc-etat-chip input[type="checkbox"],
     .bpc-checks input[type="checkbox"],
     .bpc-optin input[type="checkbox"] {
         -webkit-appearance: none !important;
         appearance: none !important;
-        position: relative !important;
-        width: 12px !important;
-        height: 12px !important;
-        min-width: 12px !important;
-        flex: 0 0 12px !important;
+        width: 11px !important;
+        height: 11px !important;
+        min-width: 11px !important;
+        flex: 0 0 11px !important;
         border: 1.2px solid #0E7490 !important;
         border-radius: 2px !important;
         background: #FFFFFF !important;
         margin: 0 !important;
+        box-shadow: inset 0 0 0 2px #FFFFFF !important;
     }
 
     .bpc-etat-chip input[type="checkbox"]:checked,
     .bpc-checks input[type="checkbox"]:checked,
     .bpc-optin input[type="checkbox"]:checked {
         background: #0E7490 !important;
-        border-color: #0E7490 !important;
-    }
-
-    .bpc-etat-chip input[type="checkbox"]:checked::after,
-    .bpc-checks input[type="checkbox"]:checked::after,
-    .bpc-optin input[type="checkbox"]:checked::after {
-        content: "" !important;
-        position: absolute !important;
-        left: 3px !important;
-        top: 0.5px !important;
-        width: 4px !important;
-        height: 7.5px !important;
-        border: solid #FFFFFF !important;
-        border-width: 0 1.7px 1.7px 0 !important;
-        transform: rotate(42deg) !important;
-    }
-
-    .bpc-etat-chip:has(input:checked) {
-        background: #ECFEFF !important;
-        border-color: #0E7490 !important;
+        box-shadow: inset 0 0 0 2px #FFFFFF, inset 0 0 0 10px #0E7490 !important;
     }
 
     .bpc-note {
         background: #F3F4F6 !important;
         border-left: 3px solid #0E7490 !important;
-        padding: 0.32rem 0.5rem !important;
-        font-size: 7.3pt !important;
+        padding: 0.28rem 0.45rem !important;
+        font-size: 7pt !important;
     }
 
     .bpc-legal {
         background: #F9FAFB !important;
         border: 1px solid #D1D5DB !important;
-        padding: 0.35rem 0.5rem !important;
-        margin-top: 0.4rem !important;
+        padding: 0.3rem 0.45rem !important;
+        margin-top: 0.35rem !important;
     }
 
     .bpc-legal ul {
-        font-size: 6.7pt !important;
-        line-height: 1.25 !important;
+        font-size: 6.5pt !important;
+        line-height: 1.22 !important;
     }
 
     .bpc-sigs {
-        margin-top: 0.45rem !important;
-        gap: 0.55rem !important;
+        margin-top: 0.35rem !important;
+        gap: 0.45rem !important;
         break-inside: avoid;
         page-break-inside: avoid;
     }
@@ -671,13 +656,13 @@ body.bpc-body {
     .bpc-sig-card {
         background: #FFFFFF !important;
         border: 1px solid #9CA3AF !important;
-        padding: 0.35rem !important;
+        padding: 0.3rem !important;
         break-inside: avoid;
         page-break-inside: avoid;
     }
 
     .bpc-sig-card canvas {
-        height: 56px !important;
+        height: 52px !important;
         border: 1px solid #9CA3AF !important;
     }
 }
