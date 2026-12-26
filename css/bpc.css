@@ -538,16 +538,16 @@ body.bpc-body {
 
     .bpc-logo-print {
         display: block !important;
-        height: 42px !important;
+        height: 36px !important;
+        width: auto !important;
         flex-shrink: 0 !important;
     }
 
     .bpc-head {
-        display: flex !important;
-        flex-wrap: nowrap !important;
-        justify-content: space-between !important;
-        align-items: flex-end !important;
-        gap: 0.75rem !important;
+        display: grid !important;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) !important;
+        align-items: center !important;
+        gap: 0.65rem !important;
         width: 100% !important;
         max-width: 100% !important;
         border-bottom: 2px solid #0E7490 !important;
@@ -558,31 +558,46 @@ body.bpc-body {
     }
 
     .bpc-brand {
-        flex: 1 1 auto !important;
-        min-width: 0 !important;
+        display: flex !important;
         align-items: center !important;
+        gap: 0.55rem !important;
+        min-width: 0 !important;
+        flex: none !important;
+    }
+
+    .bpc-brand h1 {
+        font-size: 9.8pt !important;
+        line-height: 1.15 !important;
+        margin-bottom: 0.15rem !important;
     }
 
     .bpc-ticket {
         display: grid !important;
         grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-        gap: 0.4rem !important;
-        flex: 0 0 330px !important;
-        max-width: 330px !important;
+        gap: 0.3rem !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        flex: none !important;
         align-items: end !important;
     }
 
     .bpc-ticket .bpc-field {
-        justify-content: flex-end !important;
         min-width: 0 !important;
+        justify-content: flex-end !important;
     }
 
     .bpc-ticket .bpc-field label {
+        font-size: 6.2pt !important;
+        line-height: 1.15 !important;
         white-space: nowrap !important;
-        font-size: 6.9pt !important;
-        line-height: 1.2 !important;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
+
+    .bpc-ticket .bpc-field input {
+        padding: 0.2rem 0.3rem !important;
+        font-size: 7.4pt !important;
+        min-height: 22px !important;
     }
 
     .bpc-head__meta,
@@ -591,6 +606,11 @@ body.bpc-body {
     .bpc-note,
     .bpc-sig-foot {
         color: #374151 !important;
+    }
+
+    .bpc-head__meta {
+        font-size: 6.7pt !important;
+        line-height: 1.25 !important;
     }
 
     .bpc-sec {
