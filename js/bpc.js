@@ -269,6 +269,28 @@
         setTodayDate();
     });
 
+    // 5. Synchronisation propre des <select> à l'impression (iPad & PC identiques)
+    const syncSelectPrintMirrors = (enable) => {
+        document.querySelectorAll('.bpc-sheet select').forEach((sel) => {
+            const next = sel.nextElementSibling;
+            if (enable) {
+                if (next && next.classList.contains('bpc-print-select-mirror')) return;
+                const mirror = document.createElement('div');
+                mirror.className = 'bpc-print-select-mirror';
+                const label = sel.options[sel.selectedIndex]?.textContent || '';
+                mirror.textContent = label;
+                sel.classList.add('bpc-print-hide-select');
+                sel.insertAdjacentElement('afterend', mirror);
+            } else if (next && next.classList.contains('bpc-print-select-mirror')) {
+                next.remove();
+                sel.classList.remove('bpc-print-hide-select');
+            }
+        });
+    };
+
+    window.addEventListener('beforeprint', () => syncSelectPrintMirrors(true));
+    window.addEventListener('afterprint', () => syncSelectPrintMirrors(false));
+
     // Initialisation
     setTodayDate();
     applyUrlParams();
