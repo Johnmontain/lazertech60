@@ -65,28 +65,30 @@
                 <form action="https://api.web3forms.com/submit"
                       method="POST"
                       class="legal-stack"
-                      data-stripe-postal-url="https://buy.stripe.com/fZu4gB0Kcb2cbch0tG0Ba00" data-stripe-postal-2-5kg-url="https://buy.stripe.com/8x2dRb3Wo2vGeota4g0Ba02">
+                      data-stripe-postal-url="https://buy.stripe.com/fZu4gB0Kcb2cbch0tG0Ba00"
+                      data-stripe-postal-2-5kg-url="https://buy.stripe.com/8x2dRb3Wo2vGeota4g0Ba02">
                     <input type="hidden" name="access_key" value="8e7a11bb-16ed-4245-ac68-bdb102672fa1">
                     <input type="hidden" name="subject" value="Nouvelle déclaration BPC — Lazer Tech">
                     <input type="hidden" name="from_name" value="Déclaration BPC — Lazer Tech">
                     <input type="hidden" name="redirect" value="https://lazertech60.fr/merci.html?type=atelier">
+                    <input type="hidden" name="Lien_BPC" value="">
                     <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
 
                     <!-- 1. COORDONNÉES & MODE DE DÉPÔT -->
                     <article class="transparency-card legal-card">
                         <h3>1. Vos coordonnées &amp; mode de dépôt</h3>
-                        <p class="form-notice"><strong>Attention au mode de prise en charge :</strong> sélectionnez <strong>Envoi postal</strong> uniquement si vous expédiez l'appareil par colis (≤ 2 kg : 45 €, 2–5 kg : 59 €, > 5 kg : sur devis par mail), ou <strong>Dépôt atelier (Oise)</strong> si vous venez le déposer directement à Noyon.</p>
+                        <p class="form-notice"><strong>Attention au mode de prise en charge :</strong> sélectionnez <strong>Envoi postal</strong> uniquement si vous expédiez l'appareil par colis (≤ 2 kg : 45 €, 2–5 kg : 59 €, &gt; 5 kg : sur devis par mail), ou <strong>Dépôt atelier (Oise)</strong> si vous venez le déposer directement à Noyon.</p>
                         <div class="form-stack">
                             <div class="form-grid">
                                 <label class="form-field">
                                     <span>Nom / Prénom (ou société) *</span>
-                                    <input type="text" name="Nom_Prenom_Societe" required placeholder="Ex. Camille Dupont" class="form-control">
+                                    <input type="text" name="Nom_Prenom_Societe" required autocomplete="name" placeholder="Ex. Camille Dupont" class="form-control">
                                 </label>
                                 <label class="form-field">
                                     <span>Mode de prise en charge *</span>
                                     <select name="Mode_Prise_En_Charge" required class="form-control">
-                                        <option value="Envoi postal">Envoi postal</option>
                                         <option value="Dépôt atelier (Oise)">Dépôt atelier (Oise)</option>
+                                        <option value="Envoi postal">Envoi postal</option>
                                     </select>
                                 </label>
                             </div>
@@ -94,11 +96,11 @@
                             <div class="form-grid">
                                 <label class="form-field">
                                     <span>Téléphone *</span>
-                                    <input type="tel" name="Telephone" required placeholder="Ex. 06 12 34 56 78" class="form-control">
+                                    <input type="tel" name="Telephone" required autocomplete="tel" placeholder="Ex. 06 12 34 56 78" class="form-control">
                                 </label>
                                 <label class="form-field">
                                     <span>Email *</span>
-                                    <input type="email" name="Email" required placeholder="Ex. camille@exemple.fr" class="form-control">
+                                    <input type="email" name="Email" required autocomplete="email" placeholder="Ex. camille@exemple.fr" class="form-control">
                                 </label>
                             </div>
 
@@ -151,7 +153,7 @@
                                         <span>Largeur (cm) *</span>
                                         <input type="number" name="Colis_Largeur_cm" min="1" step="1" data-postal-required placeholder="25" class="form-control">
                                     </label>
-                                        <span class="colis-sep" aria-hidden="true">×</span>
+                                    <span class="colis-sep" aria-hidden="true">×</span>
                                     <label class="form-field">
                                         <span>Hauteur (cm) *</span>
                                         <input type="number" name="Colis_Hauteur_cm" min="1" step="1" data-postal-required placeholder="15" class="form-control">
@@ -166,7 +168,7 @@
                                         <option value="">Choisir une tranche</option>
                                         <option value="2kg">0 à 2 kg (45 €)</option>
                                         <option value="5kg">2 à 5 kg (59 €)</option>
-                                        <option value="+5kg">5 kg ou + (Sur devis)</option>
+                                        <option value="+5kg">&gt; 5 kg (Sur devis)</option>
                                     </select>
                                 </label>
                             </div>
@@ -240,7 +242,7 @@
                             </div>
 
                             <p id="lockReminder" class="form-inline-note is-hidden">Ne saisissez pas votre mot de passe ici : il vous sera demandé en main propre ou par téléphone.</p>
-                            
+
                             <div id="postalTowerBox" class="form-stack is-hidden">
                                 <label class="form-check">
                                     <input type="checkbox" name="Colis_Tour_GPU_Calee" value="Oui" data-postal-tower-check>
@@ -270,7 +272,7 @@
 
                             <label class="form-field">
                                 <span>Signature (nom et prénom) *</span>
-                                <input type="text" name="Signature_Client" required placeholder="Ex. Camille Dupont" class="form-control">
+                                <input type="text" name="Signature_Client" required autocomplete="name" placeholder="Ex. Camille Dupont" class="form-control">
                             </label>
 
                             <div class="form-actions">

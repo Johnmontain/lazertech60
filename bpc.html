@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Lazer Tech — Générateur BPC (Interne)</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/Logo_vectoriel_couleur_png.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/bpc.css">
+</head>
+<body class="bpc-body">
+    <div class="bpc-container">
+        <!-- Barre d'outils (masquée à l'impression) -->
+        <div class="bpc-toolbar no-print">
+            <div class="bpc-toolbar__brand">
+                <span class="bpc-badge">Outil interne</span>
+                <strong>Générateur BPC Lazer Tech</strong>
+                <span id="prefillStatus" class="bpc-status is-hidden">Pré-rempli</span>
+            </div>
+            <div class="bpc-toolbar__actions">
+                <button type="button" class="bpc-btn bpc-btn--secondary" id="btnCopyLink">Copier le lien</button>
+                <button type="button" class="bpc-btn bpc-btn--secondary" id="btnReset">Réinitialiser</button>
+                <button type="button" class="bpc-btn bpc-btn--primary" id="btnPrint">Imprimer / Exporter PDF</button>
+            </div>
+        </div>
+
+        <!-- Champ de collage rapide du lien reçu par mail (masqué à l'impression) -->
+        <div class="bpc-paste-bar no-print">
+            <div class="bpc-field bpc-paste-bar__field">
+                <label for="pasteLinkInput">Coller le lien BPC reçu par mail (ou l'URL complète)</label>
+                <input id="pasteLinkInput" type="url" placeholder="https://lazertech60.fr/bpc.html?ref=LT-...&nom=...">
+            </div>
+            <div class="bpc-paste-bar__actions">
+                <button type="button" class="bpc-btn bpc-btn--secondary" id="btnApplyPaste">Charger le lien</button>
+                <button type="button" class="bpc-btn bpc-btn--ghost" id="btnClearPaste">Vider</button>
+            </div>
+        </div>
+
+        <!-- Feuille A4 -->
+        <main class="bpc-sheet">
+            <header class="bpc-head">
+                <div class="bpc-brand">
+                    <img src="assets/Logo_vectoriel_blanc_png.png" alt="Lazer Tech" class="bpc-logo-screen">
+                    <img src="assets/Logo_vectoriel_couleur_png.png" alt="Lazer Tech" class="bpc-logo-print">
+                    <div>
+                        <h1>BON DE PRISE EN CHARGE &amp; DIAGNOSTIC</h1>
+                        <div class="bpc-head__meta"><strong>LAZER TECH</strong> — David Aiuti EI · 242 Rue du Poncelet, 60400 Noyon</div>
+                        <div class="bpc-head__meta">SIRET : 10359564100012 · RCS Compiègne · 07 43 64 09 65 · contact@lazertech60.fr</div>
+                    </div>
+                </div>
+                <div class="bpc-ticket">
+                    <div class="bpc-field">
+                        <label for="refDossier">N° de BPC</label>
+                        <input id="refDossier" type="text" value="BPC-2026-">
+                    </div>
+                    <div class="bpc-field">
+                        <label for="refStripe">Réf. dossier / Stripe</label>
+                        <input id="refStripe" type="text" placeholder="Ex. LT-4821">
+                    </div>
+                    <div class="bpc-field">
+                        <label for="dateDepot">Date de dépôt</label>
+                        <input id="dateDepot" type="date">
+                    </div>
+                </div>
+            </header>
+
+            <!-- 1. Informations client -->
+            <section class="bpc-sec">
+                <h2 class="bpc-sec__title">1. Informations client &amp; mode de prise en charge</h2>
+                <div class="bpc-grid bpc-grid-2">
+                    <div class="bpc-field">
+                        <label for="clientNom">Nom / Prénom (ou société)</label>
+                        <input id="clientNom" type="text" autocomplete="name">
+                    </div>
+                    <div class="bpc-field">
+                        <label for="modeDepot">Mode de prise en charge</label>
+                        <select id="modeDepot">
+                            <option value="Dépôt atelier (Oise)">Dépôt atelier (Oise)</option>
+                            <option value="Envoi postal">Envoi postal</option>
+                        </select>
+                    </div>
+                    <div class="bpc-field">
+                        <label for="clientTel">Téléphone</label>
+                        <input id="clientTel" type="tel" autocomplete="tel">
+                    </div>
+                    <div class="bpc-field">
+                        <label for="clientEmail">Email</label>
+                        <input id="clientEmail" type="email" autocomplete="email">
+                    </div>
+                    <div class="bpc-field bpc-span-2">
+                        <label for="clientAdresse">Adresse postale</label>
+                        <input id="clientAdresse" type="text" autocomplete="street-address">
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Matériel & état esthétique -->
+            <section class="bpc-sec">
+                <h2 class="bpc-sec__title">2. Identification du matériel &amp; état esthétique à réception</h2>
+                <div class="bpc-grid bpc-grid-3">
+                    <div class="bpc-field">
+                        <label for="typeMateriel">Type</label>
+                        <select id="typeMateriel">
+                            <option value="Console">Console</option>
+                            <option value="PC Portable">PC Portable</option>
+                            <option value="PC Bureau">PC Bureau</option>
+                            <option value="Composant">Composant</option>
+                            <option value="Autre">Autre</option>
+                        </select>
+                    </div>
+                    <div class="bpc-field">
+                        <label for="marqueModele">Marque &amp; Modèle</label>
+                        <input id="marqueModele" type="text">
+                    </div>
+                    <div class="bpc-field">
+                        <label for="numeroSerie">Numéro de série (S/N)</label>
+                        <input id="numeroSerie" type="text">
+                    </div>
+                    <div class="bpc-field bpc-span-3">
+                        <label for="accessoires">Accessoires confiés</label>
+                        <input id="accessoires" type="text" placeholder="Chargeur, câbles, housse, aucun...">
+                    </div>
+                </div>
+
+                <div class="bpc-field bpc-mt-sm">
+                    <label>Constat esthétique</label>
+                    <div class="bpc-etat-grid">
+                        <label class="bpc-etat-chip"><input type="checkbox" class="bpc-etat-chk" value="RAS / Bon état"><span>RAS / Bon état</span></label>
+                        <label class="bpc-etat-chip"><input type="checkbox" class="bpc-etat-chk" value="Rayures"><span>Rayures</span></label>
+                        <label class="bpc-etat-chip"><input type="checkbox" class="bpc-etat-chk" value="Fissures"><span>Fissures</span></label>
+                        <label class="bpc-etat-chip"><input type="checkbox" class="bpc-etat-chk" value="Chocs"><span>Chocs</span></label>
+                        <label class="bpc-etat-chip"><input type="checkbox" class="bpc-etat-chk" value="Poussières"><span>Poussières</span></label>
+                    </div>
+                </div>
+
+                <div class="bpc-field bpc-mt-sm">
+                    <label for="detailsEtat">Détails esthétiques / remarques</label>
+                    <textarea id="detailsEtat" rows="2" placeholder="Emplacement exact des rayures, chocs, fissures, charnières, traces d'oxydation..."></textarea>
+                </div>
+            </section>
+
+            <!-- 3. Panne & prestation -->
+            <section class="bpc-sec">
+                <h2 class="bpc-sec__title">3. Description de la panne &amp; prestation demandée</h2>
+                <div class="bpc-grid bpc-grid-2">
+                    <div class="bpc-field bpc-span-2">
+                        <label for="prestation">Prestation à réaliser</label>
+                        <select id="prestation">
+                            <option value="">— Sélectionner une prestation —</option>
+                            <option value="Diagnostic complet">Diagnostic complet</option>
+                            <option value="Nettoyage / Pâte thermique / Métal liquide">Nettoyage / Pâte thermique / Métal liquide</option>
+                            <option value="Réinstallation OS">Réinstallation OS</option>
+                            <option value="Changement de pièce">Changement de pièce</option>
+                            <option value="Optimisation / Préparation PC">Optimisation / Préparation PC</option>
+                            <option value="Montage PC sur mesure">Montage PC sur mesure</option>
+                            <option value="Transfert / Récupération de données">Transfert / Récupération de données</option>
+                            <option value="Micro-soudure (sous-traitance Atelier Tech)">Micro-soudure (sous-traitance Atelier Tech)</option>
+                            <option value="Autre prestation (voir détails)">Autre prestation (voir détails)</option>
+                        </select>
+                    </div>
+                    <div class="bpc-field bpc-span-2">
+                        <label for="symptomes">Symptômes décrits</label>
+                        <textarea id="symptomes" rows="3"></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. Sécurité des données -->
+            <section class="bpc-sec">
+                <h2 class="bpc-sec__title">4. Sécurité des données &amp; accès système</h2>
+                <div class="bpc-grid bpc-grid-2">
+                    <div class="bpc-field">
+                        <label for="sauvegarde">Sauvegarde des données</label>
+                        <input id="sauvegarde" type="text" placeholder="Effectuée / Non requise / Impossible">
+                    </div>
+                    <div class="bpc-field">
+                        <label for="verrouillage">Verrouillage / Chiffrement</label>
+                        <input id="verrouillage" type="text" placeholder="Aucun / BitLocker / BIOS / iCloud">
+                    </div>
+                    <div class="bpc-field">
+                        <label for="codeAcces">Code / mot de passe (si transmis)</label>
+                        <input id="codeAcces" type="text">
+                    </div>
+                    <div class="bpc-field">
+                        <label for="cleChiffrement">Clé / identifiant de déverrouillage</label>
+                        <input id="cleChiffrement" type="text">
+                    </div>
+                </div>
+                <div class="bpc-note">Mention de sécurité obligatoire : « Diagnostic seul », aucun accès aux fichiers personnels.</div>
+            </section>
+
+            <!-- 5. Accord financier & cadre légal -->
+            <section class="bpc-sec">
+                <h2 class="bpc-sec__title">5. Accord financier initial, délai &amp; cadre légal (CGV)</h2>
+                <div class="bpc-checks bpc-checks--grid">
+                    <label><input type="checkbox" id="chkDiag29"> Diagnostic atelier 29 € TTC (offert si réparation)</label>
+                    <label><input type="checkbox" id="chkPostal45"> Postal 0–2 kg : 45 € TTC</label>
+                    <label><input type="checkbox" id="chkPostal59"> Postal 2–5 kg : 59 € TTC</label>
+                    <label><input type="checkbox" id="chkMicro69"> Acompte micro-soudure : 69 € TTC</label>
+                    <label><input type="checkbox" id="chkDebours"> Mandat débours pièces (hors sous-traitance)</label>
+                </div>
+
+                <div class="bpc-grid bpc-grid-3 bpc-mt-sm">
+                    <div class="bpc-field">
+                        <label for="budgetMax">Estimation budgétaire max (€ TTC)</label>
+                        <input id="budgetMax" type="text" placeholder="Au-delà : devis écrit">
+                    </div>
+                    <div class="bpc-field">
+                        <label for="delaiEstime">Délai estimé d'intervention</label>
+                        <input id="delaiEstime" type="text" placeholder="À préciser après diagnostic">
+                    </div>
+                    <div class="bpc-field">
+                        <label for="validationMode">Mode de validation client</label>
+                        <select id="validationMode">
+                            <option value="Signature sur place (atelier)">Signature sur place (atelier)</option>
+                            <option value="Validation à distance (envoi postal)">Validation à distance (envoi postal)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="bpc-legal">
+                    <ul>
+                        <li><strong>TVA :</strong> non applicable (art. 293 B du CGI).</li>
+                        <li><strong>Sauvegarde &amp; obligation de moyens :</strong> sauvegarde sous la responsabilité exclusive du client ; obligation de moyens sur systèmes corrompus ou oxydés.</li>
+                        <li><strong>RGPD :</strong> données temporaires supprimées sous 15 jours après restitution (contact@lazertech60.fr).</li>
+                        <li><strong>Matériel non réclamé :</strong> 5 €/jour après 3 mois ; recyclage ou disposition possible après 1 an.</li>
+                        <li><strong>Garantie constructeur :</strong> l'ouverture peut rompre les scellés d'origine.</li>
+                        <li><strong>Cartes mères &amp; « No Fix » :</strong> sur dégâts électriques, chocs ou réparations tierces, l'acompte de 69 € reste acquis si APU/SoC HS.</li>
+                        <li><strong>Sous-traitance &amp; débours :</strong> micro-soudure via Atelier Tech (Angers, interlocuteur unique, <em>sans débours</em> sur la sous-traitance) ; mandat de débours (art. 267 CGI) réservé aux pièces/montages validés.</li>
+                    </ul>
+                </div>
+
+                <div class="bpc-optins">
+                    <label class="bpc-optin">
+                        <input type="checkbox" id="chkCgv">
+                        <span><strong>Le client accepte les CGV et les conditions de prise en charge.</strong></span>
+                    </label>
+                    <label class="bpc-optin">
+                        <input type="checkbox" id="chkNewsletter">
+                        <span>Le client accepte de recevoir les offres commerciales et la newsletter de Lazer Tech par e-mail.</span>
+                    </label>
+                </div>
+
+                <div class="bpc-sigs">
+                    <div class="bpc-sig-card">
+                        <div class="bpc-field">
+                            <label for="sigClientName">Signature Client (nom / mention)</label>
+                            <input id="sigClientName" type="text">
+                        </div>
+                        <canvas id="sigClient" width="340" height="84"></canvas>
+                        <div class="bpc-sig-foot">
+                            <span>Accord / signature client</span>
+                            <button type="button" class="bpc-clear no-print" data-clear="sigClient">Effacer</button>
+                        </div>
+                    </div>
+                    <div class="bpc-sig-card">
+                        <div class="bpc-field">
+                            <label for="sigTechName">Signature Lazer Tech</label>
+                            <input id="sigTechName" type="text" value="David Aiuti — Lazer Tech">
+                        </div>
+                        <canvas id="sigTech" width="340" height="84"></canvas>
+                        <div class="bpc-sig-foot">
+                            <span>Visa atelier</span>
+                            <button type="button" class="bpc-clear no-print" data-clear="sigTech">Effacer</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="js/bpc.js" defer></script>
+</body>
+</html>

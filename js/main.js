@@ -25,30 +25,14 @@ if (yearSpan) {
     yearSpan.textContent = new Date().getFullYear();
 }
 
-// Contrôle du nombre maximum de fichiers (ex. 1 à 3 photos sur declaration.html)
-document.querySelectorAll('input[type="file"][data-max-files]').forEach((input) => {
-    const maxFiles = parseInt(input.dataset.maxFiles, 10) || 3;
-    input.addEventListener('change', () => {
-        if (input.files.length > maxFiles) {
-            alert(`Vous pouvez joindre au maximum ${maxFiles} photos.`);
-            input.value = '';
-        }
-    });
-});
-
 // Retour visuel & anti-double-clic sur les formulaires (après validation native)
 document.querySelectorAll('form').forEach((form) => {
     form.addEventListener('submit', (event) => {
         if (!form.checkValidity()) return;
 
-        // Pour les formulaires envoi postal avec Stripe, le handler dédié gère l'état
+        // Les formulaires avec handler dédié gèrent eux-mêmes l'envoi et l'état du bouton
         if (form.hasAttribute('data-stripe-postal-url')) {
-            const modeSelect = form.querySelector('select[name="Mode_Prise_En_Charge"]');
-            const weightSelect = form.querySelector('select[name="Colis_Poids_Max"]');
-            const weightTier = weightSelect ? weightSelect.value : '';
-            if (modeSelect && modeSelect.value === 'Envoi postal' && (weightTier === '2kg' || weightTier === '5kg')) {
-                return;
-            }
+            return;
         }
 
         const submitBtn = form.querySelector('button[type="submit"]');
@@ -147,13 +131,111 @@ if (faqSection) {
     });
 }
 
-// Redirection conditionnelle Stripe sur declaration.html (tranches de poids)
-document.querySelectorAll('form[data-stripe-postal-url]').forEach((form) => {
-    form.addEventListener('submit', async (event) => {
-        const modeSelect = form.querySelector('select[name="Mode_Prise_En_Charge"]');
-        const subjectInput = form.querySelector('input[name="subject"]');
+// Helpers anti-renvoi après retour Stripe (sessionStorage)
+const buildDeclarationDedupKey = (form) => {
+    const mode = (form.querySelector('select[name="Mode_Prise_En_Charge"]')?.value || '').trim().toLowerCase();
+    const email = (form.querySelector('input[name="Email"]')?.value || '').trim().toLowerCase();
+    const model = (form.querySelector('input[name="Marque_Modele"]')?.value || '').trim().toLowerCase();
+    return `lt_decl_${mode}_${email}_${model}`;
+};
 
+const readSavedDeclaration = (key) => {
+    try {
+        const raw = sessionStorage.getItem(key);
+        if (!raw) return null;
+        return JSON.parse(raw);
+    } catch (_) {
+        return null;
+    }
+};
+
+const clearDeclarationNotice = (form) => {
+    form.querySelectorAll('[data-decl-dedup-notice]').forEach((el) => el.remove());
+};
+
+const renderDeclarationNotice = (form, saved, key) => {
+    clearDeclarationNotice(form);
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const anchor = submitBtn ? submitBtn.closest('.form-actions') || submitBtn : form.lastElementChild;
+
+    const box = document.createElement('div');
+    box.setAttribute('data-decl-dedup-notice', '1');
+    box.className = 'form-notice';
+
+    const refText = saved?.ref ? ` (${saved.ref})` : '';
+    const msg = document.createElement('p');
+    msg.style.margin = '0 0 0.65rem';
+    msg.innerHTML = `<strong>Déclaration déjà transmise${refText}.</strong> Pour éviter un doublon, l'envoi automatique est bloqué.`;
+    box.appendChild(msg);
+
+    const actions = document.createElement('div');
+    actions.style.display = 'flex';
+    actions.style.flexWrap = 'wrap';
+    actions.style.gap = '0.6rem';
+    actions.style.alignItems = 'center';
+
+    if (saved?.stripeUrl) {
+        const resumeLink = document.createElement('a');
+        resumeLink.href = saved.stripeUrl;
+        resumeLink.className = 'btn btn-primary btn-sm';
+        resumeLink.textContent = 'Reprendre le paiement Stripe';
+        actions.appendChild(resumeLink);
+    }
+
+    const forceBtn = document.createElement('button');
+    forceBtn.type = 'button';
+    forceBtn.className = 'btn btn-secondary btn-sm';
+    forceBtn.textContent = 'Envoyer quand même (nouveau dossier)';
+    forceBtn.addEventListener('click', () => {
+        try {
+            sessionStorage.removeItem(key);
+        } catch (_) {}
+        form.dataset.bypassDedupOnce = 'true';
+        clearDeclarationNotice(form);
+        form.requestSubmit();
+    });
+    actions.appendChild(forceBtn);
+
+    box.appendChild(actions);
+
+    if (anchor && anchor.parentNode) {
+        anchor.parentNode.insertBefore(box, anchor);
+    } else {
+        form.appendChild(box);
+    }
+};
+
+// Redirection conditionnelle Stripe / Web3Forms sur declaration.html + génération lien BPC
+document.querySelectorAll('form[data-stripe-postal-url]').forEach((form) => {
+    ['input[name="Email"]', 'input[name="Marque_Modele"]', 'select[name="Mode_Prise_En_Charge"]'].forEach((selector) => {
+        form.querySelector(selector)?.addEventListener('change', () => {
+            form.dataset.bypassDedupOnce = 'false';
+            clearDeclarationNotice(form);
+        });
+    });
+
+    form.addEventListener('submit', async (event) => {
         if (!form.checkValidity()) return;
+
+        event.preventDefault();
+
+        if (form.dataset.submitting === 'true') return;
+
+        const dedupKey = buildDeclarationDedupKey(form);
+        const existingSaved = form.dataset.bypassDedupOnce === 'true' ? null : readSavedDeclaration(dedupKey);
+        if (existingSaved) {
+            renderDeclarationNotice(form, existingSaved, dedupKey);
+            return;
+        }
+
+        form.dataset.bypassDedupOnce = 'false';
+        clearDeclarationNotice(form);
+        form.dataset.submitting = 'true';
+
+        const modeSelect = form.querySelector('select[name="Mode_Prise_En_Charge"]');
+        const redirectInput = form.querySelector('input[name="redirect"]');
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalBtnText = submitBtn ? submitBtn.textContent : 'Envoyer ma déclaration';
 
         const isPostal = modeSelect && modeSelect.value === 'Envoi postal';
         const modeTag = isPostal ? 'POSTAL' : 'ATELIER';
@@ -162,70 +244,91 @@ document.querySelectorAll('form[data-stripe-postal-url]').forEach((form) => {
         const need = (form.querySelector('[name="Prestation_Demandee"]')?.value || '').trim();
         const computedSubject = `[${modeTag}] BPC — ${clientName || 'Client'} (${model || 'Matériel'} · ${need})`;
 
-        if (subjectInput) {
-            subjectInput.value = computedSubject;
-        }
-
-        const redirectInput = form.querySelector('input[name="redirect"]');
-
-        if (!isPostal) {
-            if (redirectInput) {
-                redirectInput.value = 'https://lazertech60.fr/merci.html?type=atelier';
-            }
-            return; // Dépôt atelier : envoi classique vers merci.html?type=atelier
-        }
-
-        const weightTier = form.querySelector('select[name="Colis_Poids_Max"]')?.value || '';
-        const stripeLightUrl = form.dataset.stripePostalUrl;
-        const stripeMidUrl =
-            form.getAttribute('data-stripe-postal-2-5kg-url') ||
-            form.dataset.stripePostal25KgUrl ||
-            form.dataset.stripePostal25kgUrl;
-
-        let targetStripeUrl = '';
-        let tierLabel = 'Sur devis (> 5 kg)';
-
-        if (weightTier === '2kg' && stripeLightUrl && stripeLightUrl.startsWith('http')) {
-            targetStripeUrl = stripeLightUrl;
-            tierLabel = 'Forfait postal ≤ 2 kg (45 €)';
-        } else if (weightTier === '5kg' && stripeMidUrl && stripeMidUrl.startsWith('http')) {
-            targetStripeUrl = stripeMidUrl;
-            tierLabel = 'Forfait postal 2–5 kg (59 €)';
-        }
-
-        // Si > 5 kg ou lien Stripe non configuré : redirection vers devis-postal
-        if (!targetStripeUrl) {
-            if (redirectInput) {
-                redirectInput.value = 'https://lazertech60.fr/merci.html?type=devis-postal';
-            }
-            if (subjectInput) {
-                subjectInput.value = `[POSTAL - DEVIS] BPC — ${clientName || 'Client'} (${model || 'Matériel'} · ${tierLabel})`;
-            }
-            return;
-        }
-
-        event.preventDefault();
-
-        if (form.dataset.submitting === 'true') return;
-        form.dataset.submitting = 'true';
-
-        const submitBtn = form.querySelector('button[type="submit"]');
-        const emailInput = form.querySelector('input[name="Email"]');
-        const clientEmail = emailInput ? emailInput.value.trim() : '';
         const refCode = 'LT-' + Math.floor(1000 + Math.random() * 9000);
+        const bpcLinkInput = form.querySelector('input[name="Lien_BPC"]');
+        const adresseRue = (form.querySelector('[name="Adresse_Rue"]')?.value || '').trim();
+        const codePostal = (form.querySelector('[name="Code_Postal"]')?.value || '').trim();
+        const villeCommune = (form.querySelector('[name="Ville_Commune"]')?.value || '').trim();
+        const cpVille = [codePostal, villeCommune].filter(Boolean).join(' ');
+        const adresseComplete = [adresseRue, cpVille].filter(Boolean).join(', ');
+
+        const bpcUrl = new URL('https://lazertech60.fr/bpc.html');
+        const bpcParams = {
+            ref: refCode,
+            nom: clientName,
+            mode: (modeSelect?.value || '').trim(),
+            tel: (form.querySelector('[name="Telephone"]')?.value || '').trim(),
+            mail: (form.querySelector('[name="Email"]')?.value || '').trim(),
+            adresse: adresseComplete,
+            type: (form.querySelector('[name="Type_Materiel"]')?.value || '').trim(),
+            modele: model,
+            sn: (form.querySelector('[name="Numero_Serie"]')?.value || '').trim(),
+            prestation: need,
+            symptomes: (form.querySelector('[name="Symptomes"]')?.value || '').trim(),
+            sauvegarde: (form.querySelector('[name="Sauvegarde_Donnees"]')?.value || '').trim(),
+            verrouillage: (form.querySelector('[name="Verrouillage_Present"]')?.value || '').trim(),
+            poids: isPostal ? (form.querySelector('[name="Colis_Poids_Max"]')?.value || '').trim() : '',
+            cgv: form.querySelector('[name="Acceptation_CGV_BPC"]')?.checked ? 'Oui' : '',
+            news: form.querySelector('[name="Newsletter_Optin"]')?.checked ? 'Oui' : '',
+            sig: (form.querySelector('[name="Signature_Client"]')?.value || '').trim()
+        };
+        Object.entries(bpcParams).forEach(([key, val]) => {
+            if (val) bpcUrl.searchParams.set(key, val);
+        });
+        if (bpcLinkInput) {
+            bpcLinkInput.value = bpcUrl.toString();
+        }
 
         const formData = new FormData(form);
         formData.set('Reference_Dossier', refCode);
-        formData.set('Tranche_Poids_Postal', tierLabel);
-        formData.set('Statut_Paiement', `En attente de paiement Stripe (${tierLabel})`);
-        formData.set('subject', `Nouvelle déclaration POSTALE [${refCode}] — ${tierLabel}`);
+        formData.set('Lien_BPC', bpcUrl.toString());
+
+        let targetStripeUrl = '';
+        let redirectTarget = 'https://lazertech60.fr/merci.html?type=atelier';
+
+        if (!isPostal) {
+            redirectTarget = 'https://lazertech60.fr/merci.html?type=atelier';
+            formData.set('subject', computedSubject);
+            formData.set('Statut_Paiement', 'Dépôt atelier (règlement selon forfait / diagnostic)');
+        } else {
+            const weightTier = form.querySelector('select[name="Colis_Poids_Max"]')?.value || '';
+            const stripeLightUrl = form.dataset.stripePostalUrl;
+            const stripeMidUrl = form.getAttribute('data-stripe-postal-2-5kg-url');
+
+            let tierLabel = 'Sur devis (> 5 kg)';
+            if (weightTier === '2kg' && stripeLightUrl && stripeLightUrl.startsWith('http')) {
+                targetStripeUrl = stripeLightUrl;
+                tierLabel = 'Forfait postal ≤ 2 kg (45 €)';
+            } else if (weightTier === '5kg' && stripeMidUrl && stripeMidUrl.startsWith('http')) {
+                targetStripeUrl = stripeMidUrl;
+                tierLabel = 'Forfait postal 2–5 kg (59 €)';
+            }
+
+            formData.set('Tranche_Poids_Postal', tierLabel);
+
+            if (targetStripeUrl) {
+                formData.set('Statut_Paiement', `En attente de paiement Stripe (${tierLabel})`);
+                formData.set('subject', `Nouvelle déclaration POSTALE [${refCode}] — ${tierLabel}`);
+            } else {
+                redirectTarget = 'https://lazertech60.fr/merci.html?type=devis-postal';
+                formData.set('Statut_Paiement', 'Devis postal à transmettre');
+                formData.set('subject', `[POSTAL - DEVIS] BPC — ${clientName || 'Client'} (${model || 'Matériel'} · ${tierLabel})`);
+            }
+        }
+
+        if (redirectInput) {
+            redirectInput.value = redirectTarget;
+        }
 
         if (submitBtn) {
             submitBtn.setAttribute('aria-busy', 'true');
             submitBtn.style.pointerEvents = 'none';
             submitBtn.style.opacity = '0.75';
-            submitBtn.textContent = 'Redirection vers le paiement...';
+            submitBtn.textContent = targetStripeUrl ? 'Redirection vers le paiement...' : 'Envoi en cours...';
         }
+
+        const emailInput = form.querySelector('input[name="Email"]');
+        const clientEmail = emailInput ? emailInput.value.trim() : '';
 
         try {
             const response = await fetch(form.action, {
@@ -236,13 +339,31 @@ document.querySelectorAll('form[data-stripe-postal-url]').forEach((form) => {
 
             if (!response.ok) throw new Error('Erreur Web3Forms');
 
-            const url = new URL(targetStripeUrl);
-            url.searchParams.set('client_reference_id', refCode);
-            if (clientEmail) {
-                url.searchParams.set('prefilled_email', clientEmail);
+            if (targetStripeUrl) {
+                if (submitBtn) {
+                    submitBtn.textContent = 'Redirection vers Stripe...';
+                }
+
+                const url = new URL(targetStripeUrl);
+                url.searchParams.set('client_reference_id', refCode);
+                if (clientEmail) {
+                    url.searchParams.set('prefilled_email', clientEmail);
+                }
+
+                const finalStripeUrl = url.toString();
+                try {
+                    sessionStorage.setItem(dedupKey, JSON.stringify({ ref: refCode, stripeUrl: finalStripeUrl }));
+                } catch (_) {}
+
+                window.location.assign(finalStripeUrl);
+                return;
             }
 
-            window.location.href = url.toString();
+            try {
+                sessionStorage.setItem(dedupKey, JSON.stringify({ ref: refCode, stripeUrl: '' }));
+            } catch (_) {}
+
+            window.location.assign(redirectTarget);
         } catch (err) {
             alert("L'envoi de la déclaration a échoué. Vérifiez votre connexion et réessayez.");
             form.dataset.submitting = 'false';
@@ -250,8 +371,31 @@ document.querySelectorAll('form[data-stripe-postal-url]').forEach((form) => {
                 submitBtn.removeAttribute('aria-busy');
                 submitBtn.style.pointerEvents = '';
                 submitBtn.style.opacity = '';
-                submitBtn.textContent = 'Envoyer ma déclaration';
+                submitBtn.textContent = originalBtnText;
             }
+        }
+    });
+});
+
+// Réinitialisation propre de l'état bouton au retour arrière (bfcache) + rappel anti-doublon si déjà envoyé
+window.addEventListener('pageshow', (event) => {
+    const isBackNav = event.persisted || (performance.getEntriesByType?.('navigation')?.[0]?.type === 'back_forward');
+    if (!isBackNav) return;
+
+    document.querySelectorAll('form[data-stripe-postal-url]').forEach((form) => {
+        form.dataset.submitting = 'false';
+        const submitBtn = form.querySelector('button[type="submit"]');
+        if (submitBtn) {
+            submitBtn.removeAttribute('aria-busy');
+            submitBtn.style.pointerEvents = '';
+            submitBtn.style.opacity = '';
+            submitBtn.textContent = 'Envoyer ma déclaration';
+        }
+
+        const dedupKey = buildDeclarationDedupKey(form);
+        const saved = readSavedDeclaration(dedupKey);
+        if (saved) {
+            renderDeclarationNotice(form, saved, dedupKey);
         }
     });
 });
@@ -270,11 +414,11 @@ if (merciTitle) {
         if (merciTag) merciTag.textContent = 'Paiement confirmé · Envoi postal';
         merciTitle.textContent = 'Paiement bien reçu et déclaration transmise';
         if (merciSubtitle) {
-            merciSubtitle.innerHTML = 'Votre <strong>forfait d\'envoi postal</strong> a bien été réglé et votre dossier est enregistré.';
+            merciSubtitle.innerHTML = "Votre <strong>forfait d'envoi postal</strong> a bien été réglé et votre dossier est enregistré.";
         }
         if (merciCardTitle) merciCardTitle.textContent = 'Prochaine étape : votre étiquette Colissimo';
         if (merciCardText) {
-            merciCardText.textContent = 'Je prépare votre bon d\'envoi Colissimo ainsi que les conseils d\'emballage. Vous les recevrez par email sous 24h ouvrées à l\'adresse indiquée dans votre déclaration.';
+            merciCardText.textContent = "Je prépare votre bon d'envoi Colissimo ainsi que les conseils d'emballage. Vous les recevrez par email sous 24h ouvrées à l'adresse indiquée dans votre déclaration.";
         }
     } else if (type === 'devis-postal') {
         if (merciTag) merciTag.textContent = 'Demande enregistrée · Colis > 5 kg';
