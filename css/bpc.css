@@ -818,3 +818,32 @@ body.bpc-body {
         border-radius: 4px !important;
     }
 }
+
+/* Signatures agrandies + verrouillage */
+.bpc-sig-card canvas {
+    height: 120px;
+}
+
+.bpc-sig-card canvas.is-locked {
+    opacity: 0.82;
+    cursor: not-allowed;
+    border-color: var(--accent);
+}
+
+.bpc-sig-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.bpc-clear.is-locked {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+}
+
+@media print {
+    .bpc-sig-card canvas,
+    .bpc-print-sig-img {
+        height: 105px !important;
+    }
+}

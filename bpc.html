@@ -21,6 +21,7 @@
                 <span id="prefillStatus" class="bpc-status is-hidden">Pré-rempli</span>
             </div>
             <div class="bpc-toolbar__actions">
+                <button type="button" class="bpc-btn bpc-btn--secondary" id="btnGenNumber">N° BPC auto</button>
                 <button type="button" class="bpc-btn bpc-btn--secondary" id="btnCopyLink">Copier le lien</button>
                 <button type="button" class="bpc-btn bpc-btn--secondary" id="btnReset">Réinitialiser</button>
                 <button type="button" class="bpc-btn bpc-btn--primary" id="btnPrint">Imprimer / Exporter PDF</button>
@@ -205,7 +206,7 @@
 
                 <div class="bpc-grid bpc-grid-3 bpc-mt-sm">
                     <div class="bpc-field">
-                        <label for="budgetMax">Estimation budgétaire max (€ TTC)</label>
+                        <label for="budgetMax">Estimation budgétaire max</label>
                         <input id="budgetMax" type="text" placeholder="Au-delà : devis écrit">
                     </div>
                     <div class="bpc-field">
@@ -250,10 +251,13 @@
                             <label for="sigClientName">Signature Client (nom / mention)</label>
                             <input id="sigClientName" type="text">
                         </div>
-                        <canvas id="sigClient" width="340" height="84"></canvas>
+                        <canvas id="sigClient" width="380" height="120"></canvas>
                         <div class="bpc-sig-foot">
                             <span>Accord / signature client</span>
-                            <button type="button" class="bpc-clear no-print" data-clear="sigClient">Effacer</button>
+                            <div class="bpc-sig-actions no-print">
+                                <button type="button" class="bpc-clear" data-lock="sigClient" aria-pressed="false">🔒 Verrouiller</button>
+                                <button type="button" class="bpc-clear" data-clear="sigClient">Effacer</button>
+                            </div>
                         </div>
                     </div>
                     <div class="bpc-sig-card">
@@ -261,10 +265,13 @@
                             <label for="sigTechName">Signature Lazer Tech</label>
                             <input id="sigTechName" type="text" value="David Aiuti — Lazer Tech">
                         </div>
-                        <canvas id="sigTech" width="340" height="84"></canvas>
+                        <canvas id="sigTech" width="380" height="120"></canvas>
                         <div class="bpc-sig-foot">
                             <span>Visa atelier</span>
-                            <button type="button" class="bpc-clear no-print" data-clear="sigTech">Effacer</button>
+                            <div class="bpc-sig-actions no-print">
+                                <button type="button" class="bpc-clear" data-lock="sigTech" aria-pressed="false">🔒 Verrouiller</button>
+                                <button type="button" class="bpc-clear" data-clear="sigTech">Effacer</button>
+                            </div>
                         </div>
                     </div>
                 </div>

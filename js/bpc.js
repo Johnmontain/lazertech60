@@ -1,9 +1,13 @@
 // ==========================================================================
 // LAZER TECH — bpc.js (Outil interne bpc.html)
-// Pré-remplissage par URL ou collage de lien, signatures tactiles/souris
+// Pré-remplissage URL/collage, sauvegarde complète #bpc= (avec signatures),
+// verrouillage signatures, numérotation Google Sheets et nom PDF auto
 // ==========================================================================
 
 (() => {
+    // Colle ici l'URL de déploiement de ton Apps Script Google Sheets
+    const SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwSy16qkQRc4D-w-91ZTpefTLV5428COggH5e4vdGw-RBsVWREcJNjijmvMyzxUyV_D-Q/exec';
+
     const getEl = (id) => document.getElementById(id);
 
     const setValue = (id, value) => {
@@ -83,51 +87,22 @@
 
         try {
             const parsedUrl = new URL(trimmed);
-            return parsedUrl.searchParams;
+            return parsedUrl;
         } catch (_) {
             const queryPart = trimmed.includes('?') ? trimmed.split('?')[1] : trimmed;
             const params = new URLSearchParams(queryPart);
-            return [...params.keys()].length > 0 ? params : null;
+            if ([...params.keys()].length > 0) {
+                const dummy = new URL(window.location.origin + window.location.pathname);
+                dummy.search = params.toString();
+                return dummy;
+            }
+            return null;
         }
     };
 
-    const applyUrlParams = () => {
-        const params = new URLSearchParams(window.location.search);
-        if (applyParams(params, 'Pré-rempli depuis le lien')) {
-            const pasteInput = getEl('pasteLinkInput');
-            if (pasteInput) pasteInput.value = window.location.href;
-        }
-    };
+    // 2. Signatures canvas (souris + tactile iPad) + verrouillage + export/import
+    const sigControllers = {};
 
-    // 2. Construire un lien à partir des champs actuels (bouton "Copier le lien")
-    const buildCurrentLink = () => {
-        const url = new URL(window.location.origin + window.location.pathname);
-        const mapping = {
-            ref: 'refStripe',
-            nom: 'clientNom',
-            mode: 'modeDepot',
-            tel: 'clientTel',
-            mail: 'clientEmail',
-            adresse: 'clientAdresse',
-            type: 'typeMateriel',
-            modele: 'marqueModele',
-            sn: 'numeroSerie',
-            prestation: 'prestation',
-            symptomes: 'symptomes',
-            sauvegarde: 'sauvegarde',
-            verrouillage: 'verrouillage',
-            sig: 'sigClientName'
-        };
-        Object.entries(mapping).forEach(([param, id]) => {
-            const val = (getEl(id)?.value || '').trim();
-            if (val) url.searchParams.set(param, val);
-        });
-        if (getEl('chkCgv')?.checked) url.searchParams.set('cgv', 'Oui');
-        if (getEl('chkNewsletter')?.checked) url.searchParams.set('news', 'Oui');
-        return url.toString();
-    };
-
-    // 3. Signatures canvas (souris + tactile iPad)
     const initCanvas = (canvasId) => {
         const canvas = getEl(canvasId);
         if (!canvas) return null;
@@ -138,6 +113,8 @@
         ctx.lineJoin = 'round';
 
         let drawing = false;
+        let locked = false;
+        let hasInk = false;
 
         const getPos = (e) => {
             const rect = canvas.getBoundingClientRect();
@@ -153,7 +130,9 @@
         };
 
         const start = (e) => {
+            if (locked) return;
             drawing = true;
+            hasInk = true;
             const pos = getPos(e);
             ctx.beginPath();
             ctx.moveTo(pos.x, pos.y);
@@ -161,7 +140,7 @@
         };
 
         const move = (e) => {
-            if (!drawing) return;
+            if (!drawing || locked) return;
             const pos = getPos(e);
             ctx.lineTo(pos.x, pos.y);
             ctx.stroke();
@@ -182,30 +161,199 @@
         canvas.addEventListener('touchmove', move, { passive: false });
         window.addEventListener('touchend', stop);
 
-        return () => ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const setLocked = (state) => {
+            locked = Boolean(state);
+            canvas.classList.toggle('is-locked', locked);
+            const lockBtn = document.querySelector(`[data-lock="${canvasId}"]`);
+            if (lockBtn) {
+                lockBtn.setAttribute('aria-pressed', String(locked));
+                lockBtn.classList.toggle('is-locked', locked);
+                lockBtn.textContent = locked ? '🔓 Déverrouiller' : '🔒 Verrouiller';
+            }
+            const clearBtn = document.querySelector(`[data-clear="${canvasId}"]`);
+            if (clearBtn) clearBtn.disabled = locked;
+        };
+
+        const clear = () => {
+            if (locked) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            hasInk = false;
+        };
+
+        const toDataUrl = () => {
+            if (!hasInk) return '';
+            try {
+                // PNG léger (transparent) pour garder le lien court
+                return canvas.toDataURL('image/png');
+            } catch (_) {
+                return '';
+            }
+        };
+
+        const loadDataUrl = (dataUrl) => {
+            if (!dataUrl) return;
+            const img = new Image();
+            img.onload = () => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                hasInk = true;
+            };
+            img.src = dataUrl;
+        };
+
+        return { clear, setLocked, isLocked: () => locked, toDataUrl, loadDataUrl };
     };
 
-    const clearers = {
-        sigClient: initCanvas('sigClient'),
-        sigTech: initCanvas('sigTech')
-    };
+    sigControllers.sigClient = initCanvas('sigClient');
+    sigControllers.sigTech = initCanvas('sigTech');
 
     document.querySelectorAll('[data-clear]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const target = btn.dataset.clear;
-            if (clearers[target]) clearers[target]();
+            sigControllers[target]?.clear();
         });
     });
+
+    document.querySelectorAll('[data-lock]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const target = btn.dataset.lock;
+            const ctrl = sigControllers[target];
+            if (!ctrl) return;
+            ctrl.setLocked(!ctrl.isLocked());
+        });
+    });
+
+    // 3. Sauvegarde / restauration COMPLÈTE dans le hash (#bpc=...)
+    const encodeStateToBase64 = (obj) => {
+        const json = JSON.stringify(obj);
+        const bytes = new TextEncoder().encode(json);
+        let bin = '';
+        bytes.forEach((b) => (bin += String.fromCharCode(b)));
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    };
+
+    const decodeStateFromHash = (hashStr) => {
+        const match = (hashStr || '').match(/#bpc=([A-Za-z0-9\-_]+)/);
+        if (!match) return null;
+        try {
+            const b64 = match[1].replace(/-/g, '+').replace(/\//g, '/');
+            const bin = atob(b64);
+            const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+            return JSON.parse(new TextDecoder().decode(bytes));
+        } catch (_) {
+            return null;
+        }
+    };
+
+    const collectFullState = () => {
+        const fields = {};
+        document.querySelectorAll('.bpc-sheet input, .bpc-sheet textarea, .bpc-sheet select').forEach((el) => {
+            if (el.type === 'button' || el.type === 'submit') return;
+            if (el.id) {
+                fields[el.id] = el.type === 'checkbox' || el.type === 'radio' ? el.checked : el.value;
+            }
+        });
+
+        const etatChecks = Array.from(document.querySelectorAll('.bpc-etat-chk'))
+            .filter((cb) => cb.checked)
+            .map((cb) => cb.value);
+
+        return {
+            v: 2,
+            fields,
+            etatChecks,
+            sigs: {
+                sigClient: sigControllers.sigClient?.toDataUrl() || '',
+                sigTech: sigControllers.sigTech?.toDataUrl() || ''
+            },
+            locks: {
+                sigClient: sigControllers.sigClient?.isLocked() || false,
+                sigTech: sigControllers.sigTech?.isLocked() || false
+            }
+        };
+    };
+
+    const applyFullState = (state, sourceLabel = 'BPC complet rechargé') => {
+        if (!state || typeof state !== 'object') return false;
+
+        if (state.fields) {
+            Object.entries(state.fields).forEach(([id, val]) => {
+                const el = getEl(id);
+                if (!el) return;
+                if (el.type === 'checkbox' || el.type === 'radio') {
+                    el.checked = Boolean(val);
+                } else {
+                    setValue(id, val);
+                }
+            });
+        }
+
+        if (Array.isArray(state.etatChecks)) {
+            document.querySelectorAll('.bpc-etat-chk').forEach((cb) => {
+                cb.checked = state.etatChecks.includes(cb.value);
+            });
+        }
+
+        if (state.sigs) {
+            sigControllers.sigClient?.loadDataUrl(state.sigs.sigClient);
+            sigControllers.sigTech?.loadDataUrl(state.sigs.sigTech);
+        }
+
+        if (state.locks) {
+            sigControllers.sigClient?.setLocked(state.locks.sigClient);
+            sigControllers.sigTech?.setLocked(state.locks.sigTech);
+        }
+
+        const statusBadge = getEl('prefillStatus');
+        if (statusBadge) {
+            statusBadge.textContent = sourceLabel;
+            statusBadge.classList.remove('is-hidden');
+        }
+        return true;
+    };
+
+    const buildCurrentLink = () => {
+        const state = collectFullState();
+        const encoded = encodeStateToBase64(state);
+        const url = `${window.location.origin}${window.location.pathname}#bpc=${encoded}`;
+        history.replaceState(null, '', `#bpc=${encoded}`);
+        return url;
+    };
+
+    const applyUrlParams = () => {
+        // Priorité au lien complet #bpc=... (contient aussi les signatures)
+        const savedState = decodeStateFromHash(window.location.hash);
+        if (savedState && applyFullState(savedState, 'BPC complet rechargé')) {
+            const pasteInput = getEl('pasteLinkInput');
+            if (pasteInput) pasteInput.value = window.location.href;
+            return;
+        }
+
+        // Sinon pré-remplissage classique depuis declaration.html (?ref=...&nom=...)
+        const params = new URLSearchParams(window.location.search);
+        if (applyParams(params, 'Pré-rempli depuis le lien')) {
+            const pasteInput = getEl('pasteLinkInput');
+            if (pasteInput) pasteInput.value = window.location.href;
+        }
+    };
 
     // 4. Actions barre d'outils & collage lien
     const triggerPasteApply = () => {
         const pasteInput = getEl('pasteLinkInput');
-        const params = parsePastedLink(pasteInput?.value);
-        if (!params) {
+        const parsed = parsePastedLink(pasteInput?.value);
+        if (!parsed) {
             alert('Colle un lien BPC valide (ex. https://lazertech60.fr/bpc.html?ref=LT-...)');
             return;
         }
-        applyParams(params, 'Chargé depuis le lien collé');
+
+        const savedState = decodeStateFromHash(parsed.hash);
+        if (savedState && applyFullState(savedState, 'BPC complet chargé depuis le lien')) {
+            return;
+        }
+
+        if (!applyParams(parsed.searchParams, 'Chargé depuis le lien collé')) {
+            alert('Aucune donnée trouvée dans ce lien.');
+        }
     };
 
     getEl('btnApplyPaste')?.addEventListener('click', triggerPasteApply);
@@ -224,12 +372,66 @@
         }
     });
 
-    // 5. Synchronisation propre des <select> et signatures <canvas> à l'impression
+    // Numérotation auto + archivage Google Sheets
+    getEl('btnGenNumber')?.addEventListener('click', async (e) => {
+        const btn = e.currentTarget;
+        if (!SHEET_WEBAPP_URL) {
+            alert('Renseigne d’abord SHEET_WEBAPP_URL en haut de bpc.js avec l’URL de ton déploiement Google Apps Script.');
+            return;
+        }
+        const original = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Attribution...';
+
+        try {
+            const link = buildCurrentLink();
+            const res = await fetch(SHEET_WEBAPP_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    client: (getEl('clientNom')?.value || '').trim(),
+                    appareil: (getEl('marqueModele')?.value || '').trim(),
+                    lien: link
+                })
+            });
+            const data = await res.json();
+            if (data?.ok && data?.numero) {
+                setValue('refDossier', data.numero);
+                // Met à jour le lien avec le nouveau numéro attribué
+                buildCurrentLink();
+                btn.textContent = `${data.numero} ✓`;
+                setTimeout(() => (btn.textContent = original), 2500);
+            } else {
+                throw new Error('Réponse invalide');
+            }
+        } catch (_) {
+            alert("Impossible d'obtenir le numéro automatique (vérifie la connexion ou l'URL Apps Script).");
+            btn.textContent = original;
+        } finally {
+            btn.disabled = false;
+        }
+    });
+
+    // 5. Synchronisation propre des <select> et signatures <canvas> à l'impression + nom du PDF
     let printPrepActive = false;
+    const defaultTitle = document.title;
+
+    const syncPrintTitle = (enable) => {
+        if (!enable) {
+            document.title = defaultTitle;
+            return;
+        }
+        const num = (getEl('refDossier')?.value || '').trim();
+        if (num && num !== 'BPC-2026-') {
+            document.title = num;
+        }
+    };
 
     const syncPrintMirrors = (enable) => {
         if (enable && printPrepActive) return;
         if (!enable && !printPrepActive) return;
+
+        syncPrintTitle(enable);
 
         document.querySelectorAll('.bpc-sheet select').forEach((sel) => {
             const next = sel.nextElementSibling;
@@ -325,8 +527,11 @@
         document.querySelectorAll('.bpc-sheet input[type="checkbox"]').forEach((cb) => {
             cb.checked = false;
         });
-        if (clearers.sigClient) clearers.sigClient();
-        if (clearers.sigTech) clearers.sigTech();
+        sigControllers.sigClient?.setLocked(false);
+        sigControllers.sigTech?.setLocked(false);
+        sigControllers.sigClient?.clear();
+        sigControllers.sigTech?.clear();
+        history.replaceState(null, '', window.location.pathname);
         getEl('prefillStatus')?.classList.add('is-hidden');
         setTodayDate();
     });
