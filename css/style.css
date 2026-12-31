@@ -1232,3 +1232,29 @@ textarea.form-control {
     color: var(--accent-primary);
     outline: none;
 }
+
+/* Zone de signature manuscrite (declaration.html) */
+.decl-sig-wrap {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.decl-sig-canvas {
+    width: 100%;
+    max-width: 460px;
+    height: 140px;
+    background: #FFFFFF;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    touch-action: none;
+    cursor: crosshair;
+}
+
+.decl-sig-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    max-width: 460px;
+}

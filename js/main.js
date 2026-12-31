@@ -205,7 +205,7 @@ const renderDeclarationNotice = (form, saved, key) => {
     }
 };
 
-// Redirection conditionnelle Stripe / Web3Forms sur declaration.html + génération lien BPC
+// Redirection conditionnelle Stripe / Web3Forms sur declaration.html + génération lien BPC (#bpc= avec signature)
 document.querySelectorAll('form[data-stripe-postal-url]').forEach((form) => {
     ['input[name="Email"]', 'input[name="Marque_Modele"]', 'select[name="Mode_Prise_En_Charge"]'].forEach((selector) => {
         form.querySelector(selector)?.addEventListener('change', () => {
@@ -214,10 +214,79 @@ document.querySelectorAll('form[data-stripe-postal-url]').forEach((form) => {
         });
     });
 
+    // --- Signature manuscrite obligatoire sur declaration.html ---
+    const declCanvas = form.querySelector('#declSigCanvas');
+    const declClearBtn = form.querySelector('#declSigClear');
+    let declHasInk = false;
+    let declDrawing = false;
+
+    if (declCanvas) {
+        const ctx = declCanvas.getContext('2d');
+        ctx.strokeStyle = '#111827';
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        const getPos = (e) => {
+            const rect = declCanvas.getBoundingClientRect();
+            const scaleX = rect.width > 0 ? declCanvas.width / rect.width : 1;
+            const scaleY = rect.height > 0 ? declCanvas.height / rect.height : 1;
+            const touch = e.touches && e.touches[0];
+            const clientX = touch ? touch.clientX : e.clientX;
+            const clientY = touch ? touch.clientY : e.clientY;
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY
+            };
+        };
+
+        const start = (e) => {
+            declDrawing = true;
+            declHasInk = true;
+            const pos = getPos(e);
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+            if (e.cancelable) e.preventDefault();
+        };
+
+        const move = (e) => {
+            if (!declDrawing) return;
+            const pos = getPos(e);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+            if (e.cancelable) e.preventDefault();
+        };
+
+        const stop = () => {
+            if (!declDrawing) return;
+            declDrawing = false;
+            ctx.closePath();
+        };
+
+        declCanvas.addEventListener('mousedown', start);
+        declCanvas.addEventListener('mousemove', move);
+        window.addEventListener('mouseup', stop);
+
+        declCanvas.addEventListener('touchstart', start, { passive: false });
+        declCanvas.addEventListener('touchmove', move, { passive: false });
+        window.addEventListener('touchend', stop);
+
+        declClearBtn?.addEventListener('click', () => {
+            ctx.clearRect(0, 0, declCanvas.width, declCanvas.height);
+            declHasInk = false;
+        });
+    }
+
     form.addEventListener('submit', async (event) => {
         if (!form.checkValidity()) return;
 
         event.preventDefault();
+
+        if (declCanvas && !declHasInk) {
+            alert('Merci de signer dans la zone de signature avant d’envoyer votre déclaration.');
+            declCanvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
 
         if (form.dataset.submitting === 'true') return;
 
@@ -252,29 +321,57 @@ document.querySelectorAll('form[data-stripe-postal-url]').forEach((form) => {
         const cpVille = [codePostal, villeCommune].filter(Boolean).join(' ');
         const adresseComplete = [adresseRue, cpVille].filter(Boolean).join(', ');
 
-        const bpcUrl = new URL('https://lazertech60.fr/bpc.html');
-        const bpcParams = {
-            ref: refCode,
-            nom: clientName,
-            mode: (modeSelect?.value || '').trim(),
-            tel: (form.querySelector('[name="Telephone"]')?.value || '').trim(),
-            mail: (form.querySelector('[name="Email"]')?.value || '').trim(),
-            adresse: adresseComplete,
-            type: (form.querySelector('[name="Type_Materiel"]')?.value || '').trim(),
-            modele: model,
-            sn: (form.querySelector('[name="Numero_Serie"]')?.value || '').trim(),
-            prestation: need,
-            symptomes: (form.querySelector('[name="Symptomes"]')?.value || '').trim(),
-            sauvegarde: (form.querySelector('[name="Sauvegarde_Donnees"]')?.value || '').trim(),
-            verrouillage: (form.querySelector('[name="Verrouillage_Present"]')?.value || '').trim(),
-            poids: isPostal ? (form.querySelector('[name="Colis_Poids_Max"]')?.value || '').trim() : '',
-            cgv: form.querySelector('[name="Acceptation_CGV_BPC"]')?.checked ? 'Oui' : '',
-            news: form.querySelector('[name="Newsletter_Optin"]')?.checked ? 'Oui' : '',
-            sig: (form.querySelector('[name="Signature_Client"]')?.value || '').trim()
+        const sigDataUrl = declCanvas && declHasInk ? declCanvas.toDataURL('image/png') : '';
+        const sigInput = form.querySelector('#Signature_Client');
+        const sigOkInput = form.querySelector('#Signature_Manuscrite_OK');
+        if (sigInput) sigInput.value = clientName ? `${clientName} (signé numériquement)` : 'Signé numériquement';
+        if (sigOkInput) sigOkInput.value = sigDataUrl ? 'Oui' : 'Non';
+
+        const weightTierVal = isPostal ? (form.querySelector('[name="Colis_Poids_Max"]')?.value || '').trim() : '';
+        const modeVal = (modeSelect?.value || '').trim();
+
+        const bpcState = {
+            v: 2,
+            fields: {
+                refStripe: refCode,
+                clientNom: clientName,
+                modeDepot: modeVal,
+                clientTel: (form.querySelector('[name="Telephone"]')?.value || '').trim(),
+                clientEmail: (form.querySelector('[name="Email"]')?.value || '').trim(),
+                clientAdresse: adresseComplete,
+                typeMateriel: (form.querySelector('[name="Type_Materiel"]')?.value || '').trim(),
+                marqueModele: model,
+                numeroSerie: (form.querySelector('[name="Numero_Serie"]')?.value || '').trim(),
+                prestation: need,
+                symptomes: (form.querySelector('[name="Symptomes"]')?.value || '').trim(),
+                sauvegarde: (form.querySelector('[name="Sauvegarde_Donnees"]')?.value || '').trim(),
+                verrouillage: (form.querySelector('[name="Verrouillage_Present"]')?.value || '').trim(),
+                sigClientName: clientName,
+                chkCgv: Boolean(form.querySelector('[name="Acceptation_CGV_BPC"]')?.checked),
+                chkNewsletter: Boolean(form.querySelector('[name="Newsletter_Optin"]')?.checked),
+                validationMode: isPostal ? 'Validation à distance (envoi postal)' : 'Signature sur place (atelier)',
+                chkPostal45: isPostal && weightTierVal === '2kg',
+                chkPostal59: isPostal && weightTierVal === '5kg',
+                chkDiag29: !isPostal
+            },
+            sigs: {
+                sigClient: sigDataUrl,
+                sigTech: ''
+            },
+            locks: {
+                sigClient: Boolean(sigDataUrl),
+                sigTech: false
+            }
         };
-        Object.entries(bpcParams).forEach(([key, val]) => {
-            if (val) bpcUrl.searchParams.set(key, val);
-        });
+
+        const jsonStr = JSON.stringify(bpcState);
+        const utf8Bytes = new TextEncoder().encode(jsonStr);
+        let binStr = '';
+        utf8Bytes.forEach((b) => (binStr += String.fromCharCode(b)));
+        const encodedBpc = btoa(binStr).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+        const bpcUrl = new URL('https://lazertech60.fr/bpc.html');
+        bpcUrl.hash = `bpc=${encodedBpc}`;
         if (bpcLinkInput) {
             bpcLinkInput.value = bpcUrl.toString();
         }
