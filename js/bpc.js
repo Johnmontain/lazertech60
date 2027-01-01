@@ -376,7 +376,7 @@
         }
     });
 
-    // Numérotation auto + archivage Google Sheets (protégé par code + lien BPC)
+    // Numérotation auto + archivage Google Sheets (protégé par code + lien BPC mis à jour)
     getEl('btnGenNumber')?.addEventListener('click', async (e) => {
         const btn = e.currentTarget;
         if (!SHEET_WEBAPP_URL) {
@@ -386,6 +386,7 @@
 
         const code = prompt('Entre ton code secret pour générer un N° de BPC :');
         if (!code || !code.trim()) return;
+        const secretToken = code.trim();
 
         const original = btn.textContent;
         btn.disabled = true;
@@ -397,7 +398,7 @@
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify({
-                    token: code.trim(),
+                    token: secretToken,
                     client: (getEl('clientNom')?.value || '').trim(),
                     appareil: (getEl('marqueModele')?.value || '').trim(),
                     lien: currentLink
@@ -406,8 +407,20 @@
             const data = await res.json();
             if (data?.ok && data?.numero) {
                 setValue('refDossier', data.numero);
-                // Met à jour le hash local avec le nouveau numéro attribué
-                buildCurrentLink();
+                const finalLink = buildCurrentLink();
+
+                // Met à jour la colonne E (Lien) dans Archives avec le lien contenant le vrai N° BPC
+                fetch(SHEET_WEBAPP_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        token: secretToken,
+                        action: 'updateLink',
+                        numero: data.numero,
+                        lien: finalLink
+                    })
+                }).catch(() => {});
+
                 btn.textContent = `${data.numero} ✓`;
                 setTimeout(() => (btn.textContent = original), 2500);
             } else if (data?.error === 'Code incorrect') {

@@ -321,8 +321,18 @@ document.querySelectorAll('form[data-stripe-postal-url]').forEach((form) => {
         const cpVille = [codePostal, villeCommune].filter(Boolean).join(' ');
         const adresseComplete = [adresseRue, cpVille].filter(Boolean).join(', ');
 
-        const sigDataUrl = declCanvas && declHasInk ? declCanvas.toDataURL('image/png') : '';
-        const sigInput = form.querySelector('#Signature_Client');
+        const compressSignature = (sourceCanvas) => {
+            const tmp = document.createElement('canvas');
+            tmp.width = 280;
+            tmp.height = 85;
+            const tCtx = tmp.getContext('2d');
+            tCtx.fillStyle = '#FFFFFF';
+            tCtx.fillRect(0, 0, tmp.width, tmp.height);
+            tCtx.drawImage(sourceCanvas, 0, 0, tmp.width, tmp.height);
+            return tmp.toDataURL('image/jpeg', 0.45);
+        };
+
+        const sigDataUrl = declCanvas && declHasInk ? compressSignature(declCanvas) : '';        const sigInput = form.querySelector('#Signature_Client');
         const sigOkInput = form.querySelector('#Signature_Manuscrite_OK');
         if (sigInput) sigInput.value = clientName ? `${clientName} (signé numériquement)` : 'Signé numériquement';
         if (sigOkInput) sigOkInput.value = sigDataUrl ? 'Oui' : 'Non';
