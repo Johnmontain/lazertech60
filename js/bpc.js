@@ -346,7 +346,7 @@
         const pasteInput = getEl('pasteLinkInput');
         const parsed = parsePastedLink(pasteInput?.value);
         if (!parsed) {
-            alert('Colle un lien BPC valide (ex. https://lazertech60.fr/bpc.html?ref=LT-...)');
+            alert('Colle un lien BPC valide (ex. https://lazertech60.fr/bpc.html#bpc=... ou ?ref=LT-...)');
             return;
         }
 
@@ -376,25 +376,31 @@
         }
     });
 
-    // Numérotation auto + archivage Google Sheets (sans envoyer de lien BPC dans le tableau)
+    // Numérotation auto + archivage Google Sheets (protégé par code + lien BPC)
     getEl('btnGenNumber')?.addEventListener('click', async (e) => {
         const btn = e.currentTarget;
         if (!SHEET_WEBAPP_URL) {
             alert('Renseigne d’abord SHEET_WEBAPP_URL en haut de bpc.js avec l’URL de ton déploiement Google Apps Script.');
             return;
         }
+
+        const code = prompt('Entre ton code secret pour générer un N° de BPC :');
+        if (!code || !code.trim()) return;
+
         const original = btn.textContent;
         btn.disabled = true;
         btn.textContent = 'Attribution...';
 
         try {
+            const currentLink = buildCurrentLink();
             const res = await fetch(SHEET_WEBAPP_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify({
+                    token: code.trim(),
                     client: (getEl('clientNom')?.value || '').trim(),
                     appareil: (getEl('marqueModele')?.value || '').trim(),
-                    lien: ''
+                    lien: currentLink
                 })
             });
             const data = await res.json();
@@ -404,6 +410,9 @@
                 buildCurrentLink();
                 btn.textContent = `${data.numero} ✓`;
                 setTimeout(() => (btn.textContent = original), 2500);
+            } else if (data?.error === 'Code incorrect') {
+                alert('Code secret incorrect. Aucune ligne créée.');
+                btn.textContent = original;
             } else {
                 throw new Error('Réponse invalide');
             }
